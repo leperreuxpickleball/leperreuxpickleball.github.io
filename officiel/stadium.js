@@ -1,4 +1,5 @@
 // Stade du Perreux, Tournoi de la Marne.
+import {tr,langue} from './langue.js';
 import * as T from './three.js';
 import {cbin,geo,tex} from './player.js';
 import {decor,SKY} from './villes.js';
@@ -8,7 +9,8 @@ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const box=(w,h,d,m,x,y,z,p)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);p.add(b);return b};
 export async function stadium(scene,th,ledArt){
   seed=7;const home=th.id===9,sky=SKY[th.id],C={navy:th.out,court:th.court,red:th.kit,deep:th.led,seat:th.seat};
-  const g=new T.Group();scene.add(g);const [led,cb,ct]=await Promise.all([tex(`d/led${th.id}.jpg`,true,true),cbin('d/crowd.json'),tex('d/crowd.webp',true,true)]);
+  const nom=th.id===14&&langue()==='en'?'14en':th.id; // panneaux « London » en anglais
+  const g=new T.Group();scene.add(g);const [led,cb,ct]=await Promise.all([tex(`d/led${nom}.jpg`,true,true),cbin('d/crowd.json'),tex('d/crowd.webp',true,true)]);
   scene.background=new T.Color(sky.h);scene.fog=new T.Fog(sky.h,sky.fog||48,sky.far||140);
   {const c=document.createElement('canvas');c.width=sky.night?1024:4;c.height=512;const x=c.getContext('2d'),q=x.createLinearGradient(0,0,0,512);q.addColorStop(0,sky.t);q.addColorStop(.4,sky.m);q.addColorStop(.5,sky.h);q.addColorStop(1,sky.h);x.fillStyle=q;x.fillRect(0,0,c.width,512);
    if(sky.night)for(let i=0;i<260;i++){x.fillStyle=`rgba(255,255,255,${.2+Math.random()*.6})`;x.fillRect(Math.random()*1024,Math.random()*215,1.5,1.5)}
@@ -21,7 +23,7 @@ export async function stadium(scene,th,ledArt){
   {x.fillStyle='#fff';x.textAlign='center';for(const s of[1,-1]){x.globalAlpha=.92;x.font=`${.6*S}px Titre,sans-serif`;x.fillText('PICKLEBALL',X(0),Z(s*1.08)-2);x.font=`${.52*S}px Titre,sans-serif`;x.fillText('WORLD TOUR',X(0),Z(s*1.08)+.5*S)}x.globalAlpha=1}
   x.fillStyle='#fff';const ln=(a,b,w,h)=>x.fillRect(X(a),Z(b),w*S,h*S),lw=.055;
   ln(-HW,-HL,2*HW,lw);ln(-HW,HL-lw,2*HW,lw);ln(-HW,-HL,lw,2*HL);ln(HW-lw,-HL,lw,2*HL);ln(-HW,-KZ-lw,2*HW,lw);ln(-HW,KZ,2*HW,lw);ln(-lw/2,-HL,lw,HL-KZ);ln(-lw/2,KZ,lw,HL-KZ);
-  x.font=`${.95*S}px Titre,sans-serif`;x.textAlign='center';x.fillStyle='rgba(255,255,255,.92)';x.fillText(home?'LA MARNE':th.n.toUpperCase(),X(0),Z(-7.25));x.fillText(th.n.toUpperCase(),X(0),Z(8.35));
+  x.font=`${.95*S}px Titre,sans-serif`;x.textAlign='center';x.fillStyle='rgba(255,255,255,.92)';x.fillText(home?'LA MARNE':tr(th.n).toUpperCase(),X(0),Z(-7.25));x.fillText(tr(th.n).toUpperCase(),X(0),Z(8.35));
   // grain de la résine
   for(let i=0;i<26000;i++){x.fillStyle=i%2?'rgba(255,255,255,.035)':'rgba(0,0,20,.05)';x.fillRect(Math.random()*c.width,Math.random()*c.height,3,3)}
   const ctx=new T.CanvasTexture(c);ctx.colorSpace=T.SRGBColorSpace;ctx.anisotropy=8;
@@ -56,7 +58,7 @@ export async function stadium(scene,th,ledArt){
   // bâtiments d'angle
   const dark=L('#20242f'),wood=L('#b98a56'),glass=L('#3a4b66'),whiteM=L('#eceff4');
   for(const s of[-1,1]){const x0=s*10.4;box(5,5.2,4.5,dark,x0,2.6,-13.6,g);box(5.3,.3,4.9,whiteM,x0,5.3,-13.5,g);box(4.4,1.3,.1,glass,x0,4,-11.3,g);for(let i=0;i<4;i++)box(.06,1.3,.14,whiteM,x0-1.65+i*1.1,4,-11.28,g);box(1.1,2.6,.12,wood,x0-s*1.8,1.9,-11.3,g);box(1.2,2.6,.12,wood,x0+s*1.75,1.9,-11.3,g)}
-  {const sg=await tex(`d/sign${th.id}.jpg`,true,true),m=new T.Mesh(new T.PlaneGeometry(3.4,1.9),new T.MeshBasicMaterial({map:sg}));m.position.set(-10.4,6.6,-12.6);m.rotation.y=.25;g.add(m);const b=box(3.6,2.1,.16,dark,-10.43,6.6,-12.72,g);b.rotation.y=.25;const m2=m.clone();m2.position.x=10.4;m2.rotation.y=-.25;g.add(m2);const b2=box(3.6,2.1,.16,dark,10.43,6.6,-12.72,g);b2.rotation.y=-.25}
+  {const sg=await tex(`d/sign${nom}.jpg`,true,true),m=new T.Mesh(new T.PlaneGeometry(3.4,1.9),new T.MeshBasicMaterial({map:sg}));m.position.set(-10.4,6.6,-12.6);m.rotation.y=.25;g.add(m);const b=box(3.6,2.1,.16,dark,-10.43,6.6,-12.72,g);b.rotation.y=.25;const m2=m.clone();m2.position.x=10.4;m2.rotation.y=-.25;g.add(m2);const b2=box(3.6,2.1,.16,dark,10.43,6.6,-12.72,g);b2.rotation.y=-.25}
   const upd=decor(g,th,{L,box,rnd});
   if(home){
   // viaduc
