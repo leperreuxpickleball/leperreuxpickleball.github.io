@@ -37,12 +37,15 @@ function bracket(cid,mode){
   if(mode==='x'){const a=P('f').slice(0,4).sort(str),b=P('m').slice(0,4).sort(str);return a.map((p,i)=>({ids:[p.id,b[i].id],names:[p.name,b[i].name]}))}
   const a=P(M.sex).slice(0,6).sort(str),pr=[[0,1],[2,3],[4,5]].map(([i,j])=>({ids:[a[i].id,a[j].id],names:[a[i].name,a[j].name]}));return[{ids:[a[4].id,a[1].id],names:LOCAL[M.sex],club:true},...pr];
 }
-const level=(c,cat,mode,r)=>Math.min(1.2,c.lvl+CATS[cat].add+(mode==='s'?.2:0)+r*(.11+cat*.02));
+// Open (premier niveau) : adversaires nettement plus accessibles ; Pro et Élite inchangés
+const level=(c,cat,mode,r)=>cat?Math.min(1.2,c.lvl+CATS[cat].add+(mode==='s'?.2:0)+r*(.11+cat*.02)):c.lvl*.5+(mode==='s'?.06:0)+r*.07;
 
 /* ---------- Rendu ---------- */
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 let dpr=Math.min(devicePixelRatio||1,2);const scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.25,320);
-function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(dpr);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+// iPhone, jeu installé : la hauteur annoncée oublie parfois la barre d'état et laisse une bande vide en bas. On dessine jusqu'au bord.
+const bas=()=>{const d=navigator.standalone&&innerHeight>innerWidth?self.screen.height-innerHeight:0;return d>0&&d<90?d:0},HT=()=>innerHeight+bas();
+function size(){const w=innerWidth,h=HT();$('c').style.height=h+'px';R.setPixelRatio(dpr);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',size);size();for(const d of[300,1200])setTimeout(size,d);
 let crest,stad,stadId=-1,ballM,ballS,trail,ring,mark;
 function props(){
   const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');x.fillStyle='#e6f23a';x.fillRect(0,0,128,64);x.fillStyle='#5d6a10';for(let j=0;j<4;j++)for(let i=0;i<8;i++){x.beginPath();x.ellipse(i*16+(j%2)*8+4,10+j*15,3.2,3.2,0,0,7);x.fill()}
@@ -244,7 +247,7 @@ const ui={
   score(m){const s=$('sc');s.hidden=!!m.train;s.replaceChildren();for(const t of[0,1]){const a=el('div','d'),b=el('div'),c=el('div','n');if(m.serveTeam===t){const q=m.dbl?m.srvNum:1;for(let i=0;i<q;i++)a.append(el('i'))}m.teams[t].forEach((p,i)=>{if(i)b.append('\u2002');if(p.o.pays)b.insertAdjacentHTML('beforeend',fl(p.o.pays));b.append(p.o.name)});c.textContent=m.score[t];s.append(a,b,c)}},
   msg(a,b,c=''){const m=$('msg');m.className='on '+c;m.children[0].textContent=a;m.children[1].textContent=b||'';msgT=c?1.9:1.05},
   rally(n){$('info').textContent=n>4?n+' frappes':''},
-  serve(s){$('sv').hidden=!s;$('bsv').textContent=s==='run'?'Frapper':'Servir';$('btns').hidden=!!s;if(M?.train)return;if(s==='ready'&&S.tips<4)tip('Placez-vous avec le joystick. Touchez Servir pour lancer la jauge, puis touchez encore dans le vert ou l’orange.');if(!s&&M?.server().human&&S.tips<4&&M.stT>.3)tip('Touchez un coup avant que la balle arrive : plus tôt = plus fort. Le joystick choisit la direction.')},
+  serve(s){$('sv').hidden=!s;$('bsv').textContent=s==='run'?'Frapper':'Servir';$('btns').hidden=!!s;if(M?.train)return;},
   over(win,sc){const g=M.game;$('hud').hidden=true;for(const k in M.stats)S.stats[k]=(S.stats[k]||0)+M.stats[k];
     const mul=CATS[g.cat].mul*(g.quick?.6:1);let c=Math.round((win?40+20*g.round:10)*mul),x=Math.round((win?60+20*g.round:20)*(1+g.cat*.25)),gifts=[],gp=-1,gk=-1,final=g.cup&&win&&g.round===3,first=false;
     S.stats.play=(S.stats.play||0)+1;if(win)S.stats.win=(S.stats.win||0)+1;
@@ -305,7 +308,7 @@ const gpB=[];function pad(){const g=navigator.getGamepads?.()[0];if(!g||!M||jid!
 /* ---------- Caméra et boucle ---------- */
 const cp=new T.Vector3(0,9,22),ct=new T.Vector3(0,1,0),tp=new T.Vector3(),tt=new T.Vector3(),mo=new T.Object3D();let lastT=0,t=0,fs=0,fn=0,slow=0;
 function camera(dt){
-  const w=innerWidth,h=innerHeight,a=w/h,port=a<1;let fov=36,k=Math.min(1,dt*4);cam.clearViewOffset();
+  const w=innerWidth,h=HT(),a=w/h,port=a<1;let fov=36,k=Math.min(1,dt*4);cam.clearViewOffset();
   if(screen==='match'&&M){
     if(RP){const b=M.ball,h=M.vif.p,s=h.s,ph=h.root.position,p2=RP.t>M.vif.t+.16,ch=RP.p!==p2;RP.p=p2;
       // plan 1 : de côté, au ras du sol, le panneau derrière le frappeur ; plan 2 : la caméra longe le panneau avec la balle
