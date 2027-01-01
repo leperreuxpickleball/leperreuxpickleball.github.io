@@ -1,8 +1,7 @@
 // Écrans, commandes tactiles, son, caméra et boucle de jeu.
 import * as T from './three.js';
-import {Player,KITS,PADS,TOPS,BOTS,padTex,cbin,loadAnim,clamp,lerp} from './player.js';
+import {Player,KITS,SHOES,photosShoes,PADS,TOPS,BOTS,padTex,cbin,loadAnim,clamp,lerp} from './player.js';
 import {stadium} from './stadium.js';
-import {drapeaux,langue,choisir,manque} from './langue.js';
 import {Match} from './match.js';
 const $=i=>document.getElementById(i),img=u=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=u});
 const auto=location.hash==='#demo';
@@ -19,7 +18,7 @@ const DRAW={s:{f:[[5],[6],[4],[1]],m:[[11],[13],[12],[15]]},d:{f:[[2,5,'Lambert'
 const MODES=[['s','Simple','Un contre un'],['d','Double','Deux femmes ou deux hommes'],['x','Double mixte','Une femme et un homme']];
 
 /* ---------- Sauvegarde ---------- */
-const DEF={mode:'s',me:8,mate:0,top:'tee',bot:0,kit:'bleu',pad:1,round:0,pts:7,assist:true,sound:true,run:false,tips:0};
+const DEF={mode:'s',me:8,mate:0,top:'tee',bot:0,kit:'bleu',shoe:0,pad:1,round:0,pts:7,assist:true,sound:true,run:false,tips:0};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('pwt-demo')||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem('pwt-demo',JSON.stringify(S))}catch{}};
 const meDef=()=>ME.find(p=>p.id===S.me),mates=()=>{const m=meDef();return S.mode==='x'?ME.filter(p=>p.sex!==m.sex):ME.filter(p=>p.sex===m.sex&&p!==m)};
@@ -52,17 +51,18 @@ addEventListener('pointerdown',unlock,true);addEventListener('pointerup',unlock,
 
 /* ---------- Aperçu du joueur ---------- */
 let pv=[],pvTok=0;
-const spec=(p,i)=>({id:p.id,sex:p.sex,top:S.top,bot:BOTS[p.sex][S.bot].slice(0,2),kit:KITS[S.kit],pad:S.pad,name:p.name});
-async function preview(list){const k=++pvTok,n=await Promise.all(list.map(p=>Player.load(spec(p),crest)));if(k!==pvTok){n.forEach(p=>p.dispose());return}pv.forEach(p=>p.dispose());pv=n;n.forEach((p,i)=>{scene.add(p.root);p.x=n.length>1?(i?.52:-.52):0;p.z=3.2;p.yaw=n.length>1?(i?-.22:.22):.25;p.emote('idle',true);p.ew=1})}
+const spec=(p,i)=>({id:p.id,sex:p.sex,top:S.top,bot:BOTS[p.sex][S.bot].slice(0,2),kit:KITS[S.kit],shoe:S.shoe,pad:S.pad,name:p.name});
+async function preview(list){const k=++pvTok,n=await Promise.all(list.map(p=>Player.load(spec(p),crest)));if(k!==pvTok){n.forEach(p=>p.dispose());return}pv.forEach(p=>p.dispose());pv=n;n.forEach((p,i)=>{scene.add(p.root);p.x=n.length>1?(i?.52:-.52):0;p.z=3.2;p.yaw=n.length>1?(i?-.22:.22):STEPS()[step]==='shoe'?.75:.25;p.emote('idle',true);p.ew=1})}
 function clearPv(){pvTok++;pv.forEach(p=>p.dispose());pv=[]}
 
 /* ---------- Écrans ---------- */
 let screen='title',step=0,M=null,paused=false,tipT=0,RP=null;
 function finRP(){RP=null;$('rep').hidden=true;$('hud').classList.remove('rp')}
-const STEPS=()=>['mode','me',...(S.mode==='x'?['mate']:[]),'kit','pad','draw'];
+const STEPS=()=>['mode','me',...(S.mode==='x'?['mate']:[]),'kit','shoe','pad','draw'];
 const btn=(on,html,f,c='')=>{const b=document.createElement('button');b.className='k '+c;b.setAttribute('aria-pressed',on);b.innerHTML=html;b.onclick=()=>{snd('nav',.6);f()};return b};
 const grid=(c,...k)=>{const d=document.createElement('div');d.className='cards '+c;d.append(...k);return d},lab=t=>{const d=document.createElement('div');d.className='lab';d.textContent=t;return d};
 const face=(p,on,f)=>btn(on,`<img src="d/face${p.id}.webp" alt=""><span>${p.first}<b>${p.name}</b></span>`,f,'pic');
+const SP={};
 function setup(){
   screen='setup';$('title').hidden=true;$('hud').hidden=true;$('setup').hidden=false;show(false);const k=STEPS()[step],o=$('opts');o.replaceChildren();o.scrollTop=0;$('snext').firstChild.textContent='Suivant';$('sback').textContent='Retour';
   const re=()=>{save();setup()};
@@ -71,6 +71,8 @@ function setup(){
   if(k==='mate'){$('sh').textContent='Choisissez votre partenaire';o.append(grid('two',...mates().map(p=>face(p,mateDef()===p,()=>{S.mate=p.id;re()}))));preview([meDef(),mateDef()])}
   if(k==='kit'){$('sh').textContent='Choisissez votre tenue';const K=KITS,sw=document.createElement('div');sw.className='sw';for(const i in K)sw.append(btn(S.kit===i,`<i style="background:linear-gradient(90deg,${K[i].a} 50%,${K[i].b} 50%)"></i>${K[i].n}`,()=>{S.kit=i;re()}));
     o.append(sw,lab('Haut'),grid('',...TOPS.map(([i,n])=>btn(S.top===i,n,()=>{S.top=i;re()}))),lab('Bas'),grid('',...BOTS[meDef().sex].map((b,i)=>btn(S.bot===i,b[2],()=>{S.bot=i;re()}))));preview([meDef()])}
+  if(k==='shoe'){$('sh').textContent='Choisissez vos chaussures';const bs=SHOES.map((q,i)=>btn(S.shoe===i,q.n,()=>{S.shoe=i;re()})),d=document.createElement('div');bs.forEach(b=>{const v=document.createElement('canvas');v.className='sho';v.width=360;v.height=240;b.prepend(v)});d.textContent=SHOES[S.shoe].d;o.append(grid('s3',...bs),d);
+    (SP[meDef().id+S.kit]??=photosShoes(R,`d/p${meDef().id}.json`,KITS[S.kit],()=>R.render(scene,cam))).then(l=>bs.forEach((b,i)=>b.firstChild.getContext('2d').drawImage(l[i],0,0))).catch(e=>console.error(e));preview([meDef()])}
   if(k==='pad'){$('sh').textContent='Choisissez votre raquette';o.append(grid('',...PADS.map((p,i)=>{const b=btn(S.pad===i,`<b>${p.n}</b>`,()=>{S.pad=i;re()}),c=padTex(i,crest).image,w=document.createElement('canvas');w.width=230;w.height=230;const x=w.getContext('2d'),pw=118*p.w;
       x.fillStyle='#20242c';x.fillRect(104,150,22,78);x.beginPath();x.roundRect(115-pw/2,4,pw,158*p.h,30);x.fill();x.save();x.beginPath();x.roundRect(115-pw/2+3,7,pw-6,158*p.h-6,28);x.clip();x.drawImage(c,115-pw/2+3,7,pw-6,158*p.h-6);x.restore();b.prepend(w);return b})));
     const q=PADS[S.pad],d=document.createElement('div');d.innerHTML=`${q.d}<div class="bar">Vitesse<i style="--v:${q.pow*100}%"></i>Contrôle<i style="--v:${q.ctl*100}%"></i>Tolérance<i style="--v:${q.rea*100}%"></i></div>`;o.append(d);preview([meDef()])}
@@ -91,7 +93,7 @@ const ui={
   score(m){const n=m.teams.map(t=>t.map(p=>p.o.name).join(' / ')),s=$('sc');s.replaceChildren();for(const t of[0,1]){const a=document.createElement('div'),b=document.createElement('div'),c=document.createElement('div');a.className='d';if(m.serveTeam===t){const q=m.dbl?m.srvNum:1;for(let i=0;i<q;i++)a.append(document.createElement('i'))}b.textContent=n[t];c.className='n';c.textContent=m.score[t];s.append(a,b,c)}},
   msg(a,b,c=''){const m=$('msg');m.className='on '+c;m.children[0].textContent=a;m.children[1].textContent=b||'';msgT=c?1.9:1.05},
   rally(n){$('info').textContent=n>4?n+' frappes':''},
-  serve(s){$('sv').hidden=!s;$('bsv').textContent=s==='run'?'Frapper':'Servir';$('btns').hidden=!!s;if(s==='ready'&&S.tips<4)tip('Placez-vous avec le joystick. Touchez Servir pour lancer la jauge, puis touchez encore dans le vert ou l’orange.');if(!s&&M?.server().human&&S.tips<4&&M.stT>.3)tip('Touchez un coup avant que la balle arrive : plus tôt = plus fort. Le joystick choisit la direction.')},
+  serve(s){$('sv').hidden=!s;$('bsv').textContent=s==='run'?'Frapper':'Servir';$('btns').hidden=!!s;if(s==='ready'&&S.tips<4)tip('Joystick : placez-vous sur la ligne. Servir : lancez la jauge, puis frappez dans le vert.');if(!s&&M?.server().human&&S.tips<4&&M.stT>.3)tip('Touchez un coup avant que la balle arrive : plus tôt = plus fort. Le joystick choisit la direction.')},
   over(win,sc){snd(win?'fanfare':'back');const last=S.round===3,c=win&&last;let h;$('hud').hidden=true;
     if(win){if(!last){S.round++}else{S.round=0;S.run=false}save()}
     h=c?`<h2>Vainqueur du Tournoi de la Marne</h2><div class="big">${sc[0]} - ${sc[1]}</div><p>Vous avez gagné la finale au Perreux. Merci d'avoir joué à la démo de Pickleball World Tour.</p>`:win?`<h2>Match gagné</h2><div class="big">${sc[0]} - ${sc[1]}</div><p>Prochain tour : ${ROUNDS[S.round]==='Finale'?'la finale':ROUNDS[S.round]} contre ${advNames(S.round).join(' et ')}.</p>`:`<h2>Match perdu</h2><div class="big">${sc[0]} - ${sc[1]}</div><p>Vous restez en ${ROUNDS[S.round]==='Finale'?'finale':ROUNDS[S.round]} : rejouez ce match pour continuer.</p>`;
@@ -115,8 +117,8 @@ async function start(){
 }
 function endMatch(){if(RP)finRP();M?.pl.forEach(p=>p.dispose());M=null;show(false);$('hud').hidden=true;wake?.release?.().catch?.(()=>{});wake=null;rel()}
 function pause(){if(!M||M.state==='over'||paused)return;paused=true;rel();const tg=(i,n,k)=>`<button class="tg" id="${i}">${n}<b>${S[k]?'Oui':'Non'}</b></button>`;
-  dialog(`<h2>Pause</h2><dl><dt>Service</dt><dd>placez-vous avec le joystick, un toucher lance la jauge, le second frappe dans le vert ou l’orange</dd><dt>Drive</dt><dd>frappe tendue</dd><dt>Amorti</dt><dd>balle courte dans la cuisine</dd><dt>Cuisine</dt><dd>zone près du filet : volée interdite</dd><dt>Lob</dt><dd>par-dessus l'adversaire</dd><dt>Smash</dt><dd>sur une balle haute</dd></dl>${tg('ta','Déplacement assisté','assist')}${tg('ts','Son','sound')}`,[['Reprendre',()=>{paused=false}],['Quitter le match',()=>{endMatch();home()},1]]);
-  $('db').querySelector('.go').before(drapeaux(snd));$('ta').onclick=e=>{S.assist=!S.assist;M.assist=S.assist;save();e.currentTarget.lastChild.textContent=S.assist?'Oui':'Non'};$('ts').onclick=e=>{S.sound=!S.sound;if(AC)AC.g.gain.value=S.sound?1:0;save();e.currentTarget.lastChild.textContent=S.sound?'Oui':'Non'}}
+  dialog(`<h2>Pause</h2><dl><dt>Service</dt><dd>joystick pour se placer, puis frappez dans le vert ou l’orange</dd><dt>Drive</dt><dd>frappe tendue</dd><dt>Amorti</dt><dd>balle courte dans la cuisine</dd><dt>Cuisine</dt><dd>zone près du filet : volée interdite</dd><dt>Lob</dt><dd>par-dessus l'adversaire</dd><dt>Smash</dt><dd>sur une balle haute</dd></dl>${tg('ta','Déplacement assisté','assist')}${tg('ts','Son','sound')}`,[['Reprendre',()=>{paused=false}],['Quitter le match',()=>{endMatch();home()},1]]);
+  $('ta').onclick=e=>{S.assist=!S.assist;M.assist=S.assist;save();e.currentTarget.lastChild.textContent=S.assist?'Oui':'Non'};$('ts').onclick=e=>{S.sound=!S.sound;if(AC)AC.g.gain.value=S.sound?1:0;save();e.currentTarget.lastChild.textContent=S.sound?'Oui':'Non'}}
 $('bp').onclick=pause;$('rep').addEventListener('pointerdown',()=>{if(RP)RP.t=1e9});document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();AC?.suspend?.()}else AC?.resume?.()});
 
 /* ---------- Commandes ---------- */
@@ -146,7 +148,7 @@ function camera(dt){
     else if(M.intro>0){const u=1-M.intro/2.6,an=lerp(-.9,-.1,u);tp.set(Math.sin(an)*9,lerp(2.2,4,u),9+lerp(-1,4,u));tt.set(0,1,port?2:0);fov=port?56:38;k=1}
     else if(M.state==='point'&&M.done&&M.stT>.8){const q=M.teams[M.won],s=q[0].s,x=q.reduce((a,p)=>a+p.x,0)/q.length,z=q.reduce((a,p)=>a+p.z,0)/q.length;tp.set(x+1.2,1.7,z-s*(q.length>1?(port?7.5:5):(port?5:3.8)));tt.set(x,1.05,z);fov=port?46:34;k=Math.min(1,dt*3)}
     else{const mx=M.me.x,bx=M.ball.x;if(port){fov=52;const d=clamp(.62/a,1,1.5);tp.set(mx*.22+bx*.05,7.1*d,14.3+(d-1)*9);tt.set(mx*.16,0,-.2)}else{fov=clamp(32+(1.9-a)*9,30,42);tp.set(mx*.26+bx*.06,5.9,16.6);tt.set(mx*.2,.1,-.6)}const q=Math.max(0,M.me.z-7.2);tp.z+=q*1.1;tt.z+=q*.8}
-  }else if(screen==='setup'&&pv.length){const two=pv.length>1;fov=30;if(port){tp.set(0,1.5,3.2+(two?10:9.2));tt.set(0,.93,3.2);cam.setViewOffset(w,h,0,h*.255,w,h)}else{tp.set(0,1.3,3.2+(two?5.2:4.4));tt.set(0,.98,3.2);cam.setViewOffset(w,h,w*.27,0,w,h)}k=Math.min(1,dt*5)}
+  }else if(screen==='setup'&&pv.length){const two=pv.length>1;fov=30;if(STEPS()[step]==='shoe'){if(port){tp.set(0,.62,3.2+3.1);tt.set(0,.13,3.2);cam.setViewOffset(w,h,0,h*.255,w,h)}else{tp.set(0,.5,3.2+2.1);tt.set(0,.16,3.2);cam.setViewOffset(w,h,w*.27,0,w,h)}}else if(port){tp.set(0,1.5,3.2+(two?10:9.2));tt.set(0,.93,3.2);cam.setViewOffset(w,h,0,h*.255,w,h)}else{tp.set(0,1.3,3.2+(two?5.2:4.4));tt.set(0,.98,3.2);cam.setViewOffset(w,h,w*.27,0,w,h)}k=Math.min(1,dt*5)}
   else{const an=Math.sin(t*.07)*.5;tp.set(Math.sin(an)*13,5.4+Math.sin(t*.11),Math.cos(an)*15);tt.set(0,2.2,-3);fov=port?58:42;k=Math.min(1,dt*2.5)}
   cp.lerp(tp,k);ct.lerp(tt,k);cam.position.copy(cp);if(M?.shake>0){M.shake-=dt;cam.position.x+=(Math.random()-.5)*.06;cam.position.y+=(Math.random()-.5)*.06}
   cam.fov+=(fov-cam.fov)*k;cam.lookAt(ct);cam.updateProjectionMatrix()}
@@ -173,5 +175,4 @@ requestAnimationFrame(frame);
     stad=await s(stadium(scene,crestW));props();await s(cbin(`d/p${S.me}.json`));home();
     if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname+document.referrer))navigator.serviceWorker.register('sw.js').catch(()=>{});
   }catch(e){console.error(e);$('load').hidden=true;dialog('<h2>Chargement impossible</h2><p>Vérifiez votre connexion, puis rechargez la page.</p>',[['Recharger',()=>location.reload()]])}})();
-$('title').append(drapeaux(snd));
-self.__pwt={manque,choisir,get M(){return M},get RP(){return RP},S,start,tick,camera,render:()=>R.render(scene,cam),info:()=>R.info.render,set scr(v){screen=v},setup,set step(v){step=v},home};
+self.__pwt={get M(){return M},get RP(){return RP},S,start,tick,camera,render:()=>R.render(scene,cam),info:()=>R.info.render,set scr(v){screen=v},setup,set step(v){step=v},home};

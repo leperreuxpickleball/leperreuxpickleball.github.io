@@ -61,6 +61,10 @@ export const PADS=[
   {id:'p14',n:'Vive 14 mm',s:'14 mm',d:'Plus de vitesse, moins de tolérance.',pow:1,ctl:.55,rea:.55,w:1,h:1,e:14/14.4,k:['#d3142a','#ffffff','#0b2350']},
   {id:'p16',n:'Contrôle 16 mm',s:'16 mm',d:'Amortis et retours plus précis.',pow:.6,ctl:1,rea:.6,w:1,h:1,e:16/14.4,k:['#123a86','#ffffff','#4aa3e6']},
   {id:'l16',n:'Large 16 mm',s:'16 mm, tête large',d:'Une plus grande surface pour tout attraper.',pow:.7,ctl:.75,rea:1,w:1.13,h:.985,e:16/14.4,k:['#0f8f86','#ffd23a','#ffffff']}];
+// Chaussures. a = dessus, b = touches de couleur, c = lignes et semelle. Chaussure d'une marque partenaire : img:'d/ma-chaussure.jpg' (texture 256 x 256, même plan que d/sh0.jpg)
+// La première est assortie à la tenue portée.
+export const SHOES=[{n:'Assorties',d:'Blanches, avec la couleur de votre tenue.',a:'#ffffff',c:'#0c0e12'},{n:'Blanches',d:'Blanc intégral, lignes gris clair.',a:'#ffffff',b:'#dfe4ea',c:'#a9b1bb'},{n:'Noires',d:'Noir mat, touches blanches.',a:'#23262d',b:'#f2f4f7',c:'#08090b'},
+  {n:'Marine',d:'Bleu marine, touches jaune vif.',a:'#1d3c7d',b:'#e4f02f',c:'#0a1533'},{n:'Corail',d:'Corail, touches marine.',a:'#ff6a50',b:'#14285c',c:'#7a1f1a'},{n:'Turquoise',d:'Turquoise, touches roses.',a:'#25c3bd',b:'#ff4fa0',c:'#0b4a52'}];
 export function padTex(i,crest){
   const p=PADS[i],c=canvas(256,352),x=c.getContext('2d');x.fillStyle=p.k[0];x.fillRect(0,0,256,352);
   if(i===0){x.fillStyle=p.k[2];x.beginPath();x.moveTo(0,250);x.lineTo(256,130);x.lineTo(256,352);x.lineTo(0,352);x.fill();x.strokeStyle=p.k[1];x.lineWidth=9;x.beginPath();x.moveTo(0,240);x.lineTo(256,120);x.stroke()}
@@ -73,6 +77,23 @@ export function padTex(i,crest){
 export const TOPS=[['tee','T-shirt'],['tank','Débardeur'],['polo','Polo']];
 export const BOTS={f:[['skirt','uni','Jupe unie'],['skirt','bicolore','Jupe dégradée'],['short','bande','Short à bande']],m:[['short','uni','Short uni'],['short','bicolore','Short dégradé'],['short','bande','Short à bande']]};
 
+// Chaussures : la texture bleue et blanche d'origine sert de patron, on repeint chaque zone
+const rvb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),shoeC={};
+export function shoeTex(i,kit){
+  const s=SHOES[i]||SHOES[0],clair=h=>Math.min(...rvb(h))>200,b=s.b||(clair(kit.b)?clair(kit.a)?kit.c:kit.a:kit.b);if(s.img)return tex(s.img,true,true);
+  return shoeC[i+b]??=(async()=>{const im=await new Promise((ok,ko)=>{const q=new Image();q.onload=()=>ok(q);q.onerror=ko;q.src='d/sh0.jpg'}),c=canvas(256,256),x=c.getContext('2d');x.drawImage(im,0,0);
+    const D=x.getImageData(0,0,256,256),d=D.data,A=rvb(s.a),B=rvb(b),C=rvb(s.c);
+    for(let j=0;j<d.length;j+=4){const mx=Math.max(d[j],d[j+1],d[j+2]),w=clamp((d[j+2]-d[j]-18)/80),L=clamp((mx-20)/215);for(let q=0;q<3;q++){const n=C[q]+(A[q]-C[q])*L,t=C[q]+(B[q]-C[q])*clamp(mx/205);d[j+q]=n+(t-n)*w}}
+    x.putImageData(D,0,0);return ctex(c,true)})();
+}
+// Photo de profil de chaque modèle. bin = fichier qui contient la chaussure ; apres = remet l'écran de jeu
+export async function photosShoes(R,bin,kit,apres){
+  const B=await cbin(bin),g=geo(B,B.meta.parts.find(m=>m.name==='shoe'),false),p=g.attributes.position,ix=[...g.index.array],un=[];for(let t=0;t<ix.length;t+=3)if(p.getX(ix[t])>0)un.push(ix[t],ix[t+1],ix[t+2]);g.setIndex(un);
+  const lo=[9,9,9],hi=[-9,-9,-9];for(const i of un)for(let q=0;q<3;q++){const v=p.array[i*3+q];lo[q]=Math.min(lo[q],v);hi[q]=Math.max(hi[q],v)}const m=new V3(...lo.map((v,q)=>(v+hi[q])/2)),maps=await Promise.all(SHOES.map((_,i)=>shoeTex(i,kit))),sc=new T.Scene(),M=new T.Mesh(g,new T.MeshStandardMaterial({roughness:.7,side:T.DoubleSide})),l=new T.DirectionalLight('#ffffff',2.6);
+  l.position.set(2,3,1.5);sc.add(M,l,new T.HemisphereLight('#ffffff','#9fb4cc',2.2));sc.background=new T.Color('#9fd0f0');const c=new T.PerspectiveCamera(20,1.5,.01,10);c.position.set(m.x+.72,m.y+.2,m.z+.24);c.lookAt(m);
+  const sz={x:innerWidth,y:innerHeight},r=R.getPixelRatio(),out=maps.map(t=>{M.material.map=t;M.material.needsUpdate=true;R.setViewport(0,sz.y-160,240,160);R.render(sc,c);const v=canvas(360,240),x=v.getContext('2d',{willReadFrequently:true});x.drawImage(R.domElement,0,0,240*r,160*r,0,0,360,240);
+    const D=x.getImageData(0,0,360,240),d=D.data,k=[d[0],d[1],d[2]];for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-k[0])+Math.abs(d[i+1]-k[1])+Math.abs(d[i+2]-k[2])<12)d[i+3]=0;x.putImageData(D,0,0);return v});
+  R.setViewport(0,0,sz.x,sz.y);apres?.();g.dispose();M.material.dispose();return out}
 /* ---------- Squelette ---------- */
 const PAR=[-1,0,1,2,3,23,5,6,7,8,24,10,11,12,13,0,15,16,17,0,19,20,21,2,2,5,10];
 const NB=57,FING=[];for(const [h,s] of[[8,27],[13,42]])for(let f=0;f<5;f++)for(let q=0;q<3;q++){const b=s+f*3+q;PAR[b]=q?b-1:h;FING.push([b,PAR[b],h===13,f===0])}
@@ -104,7 +125,7 @@ export class Player{
   static async load(o,crest){
     await loadAnim();const p=new Player();p.o=o;const i=o.id;
     const fem=o.sex==='f',gname=(fem?'f':'m')+(fem&&o.top==='polo'?'tee':o.top);
-    const [B,h,s,hr,sh,nt,nb,pb]=await Promise.all([cbin(`d/p${i}.json`),tex(`d/h${i}.jpg`,true,true),tex(fem?'d/bf.jpg':'d/bm.jpg',true,true),tex(`d/o${i}.webp`,true,true),tex(`d/sh${i}.jpg`,true,true),
+    const [B,h,s,hr,sh,nt,nb,pb]=await Promise.all([cbin(`d/p${i}.json`),tex(`d/h${i}.jpg`,true,true),tex(fem?'d/bf.jpg':'d/bm.jpg',true,true),tex(`d/o${i}.webp`,true,true),o.shoe===undefined?tex(`d/sh${i}.jpg`,true,true):shoeTex(o.shoe,o.kit),
       fem&&o.top==='polo'?null:tex(`d/n_${gname}.jpg`,false,true),o.bot[0]==='skirt'?null:tex(`d/n_${fem?'f':'m'}short.jpg`,false,true),cbin('d/paddle.json')]);
     p.J=A.meta.J[B.meta.g].map(a=>new V3(...a));p.g=B.meta.g;p.build(B,{h,s,hr,sh,nt,nb},pb,crest);return p;
   }
