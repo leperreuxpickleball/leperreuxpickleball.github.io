@@ -113,8 +113,8 @@ export class Match{
   }
   press(k){if(this.state==='serve'){if(this.server().human&&!this.gauge&&this.stT>.35){this.gauge={t:0};this.ui.serve('run')}return}if(this.state==='rally'){if(!this.shot||this.shot.k!==k)this.shot={k,t:this.time,neuf:true};}}
   release(){if(this.state==='serve'&&this.gauge&&!this.gauge.done){this.gauge.done=true;this._sx=Math.abs(this.input.x)>.3?this.input.x:0;this.startServe(this.server(),this.gaugeQ());this.ui.serve(null)}}
-  gaugeV(){const u=(this.gauge.t/1.05)%2;return u<1?u:2-u}
-  gaugeQ(){const v=this.gaugeV();this.sort=v<.42?'filet':v>.88?'long':'';return clamp(1-Math.abs(v-.8)/.5)}
+  gaugeV(){const u=(this.gauge.t/.9545)%2;return u<1?u:2-u}
+  gaugeQ(){const v=this.gaugeV();this.sort=v<.36?'filet':v>.91?'long':'';return clamp(1-Math.abs(v-.69)/.55)}
   startServe(p,q){const s=p.s,c=new V(p.x+s*.36,.78,p.z-s*.42);p.swing('sv',.5,c);this.srv={t:this.time+.5,q,p};this.toss=this.hand(p)}
   // La balle va-t-elle passer là où se trouve le joueur ? Renvoie la vitesse de côté pour la laisser passer
   ecart(p){const a=this.path;if(!a||this.last===p||this.state!=='rally'&&this.state!=='point')return 0;if(p.hit)return 0;
