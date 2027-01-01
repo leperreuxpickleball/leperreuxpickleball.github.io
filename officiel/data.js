@@ -85,7 +85,7 @@ export const SPONSORS=[];
 export const CONTACT='leperreuxpickleballclub@gmail.com';
 
 // Pièces. Tout se gagne en jouant ; les pièces permettent d'aller plus vite.
-export const PRIX={haut:200,bas:200,chau:100,ville:1500};
+export const PRIX={haut:200,bas:200,chau:100,ville:1500,match:10}; // match = pièces gagnées à chaque match de tournoi remporté, finale comprise
 // Cadeau de chaque jour, du 1er au 7e jour d'affilée, puis on recommence
 export const CADEAUX=[50,75,100,125,150,200,400];
 // Objectifs du jour : trois par jour. [statistique, nombre, texte, pièces]
