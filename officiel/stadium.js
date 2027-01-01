@@ -78,8 +78,8 @@ export async function stadium(scene,th,ledArt){
     box(.35,h+.6,.35,trunk,tx,(h+.6)/2,tz,g);for(let j=0;j<6;j++){const I=LI[Math.floor(rnd()*3)];mx.position.set(tx+(rnd()-.5)*2.6,h+(rnd()-.4)*2,tz+(rnd()-.5)*2.4);mx.rotation.y=rnd()*6;mx.scale.setScalar(1.1+rnd()*.8);mx.updateMatrix();if(I.count<nT*3)I.setMatrixAt(I.count++,mx.matrix)}}
   // guirlandes de fanions
   if(!ferme){const f=new T.BufferGeometry();f.setAttribute('position',new T.Float32BufferAttribute([-.3,0,0,.3,0,0,0,-.55,0],3));f.setAttribute('normal',new T.Float32BufferAttribute([0,0,1,0,0,1,0,0,1],3));const I=new T.InstancedMesh(f,new T.MeshBasicMaterial({side:T.DoubleSide}),60),cs=glow?Object.values(FLUO):['#ffffff',th.kit,th.court,th.led];for(let i=0;i<60;i++){const r=i<30?0:1,u=(i%30)/29;mx.position.set(-9.5+u*19,7.3+r*1.2-Math.sin(u*Math.PI)*.9,-15-r*4);mx.rotation.set(0,0,0);mx.scale.setScalar(1);mx.updateMatrix();I.setMatrixAt(i,mx.matrix);I.setColorAt(i,col.set(cs[i%4]))}I.frustumCulled=false;g.add(I)}
-  // bord du court : chaise d'arbitre, bancs, jardinières
-  {const wm=L('#f4f6fa'),bl=L('#2f86cf'),q=new T.Group();q.position.set(-4.7,0,0);if(!ferme)g.add(q);for(const [a,b] of[[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]])box(.06,1.7,.06,wm,a,.85,b,q);box(.7,.07,.7,bl,0,1.7,0,q);box(.07,.7,.7,bl,-.32,2.05,0,q);for(let i=0;i<4;i++)box(.05,.04,.6,wm,.33,.35+i*.35,0,q);
+  // bord du court : bancs, jardinières
+  {const wm=L('#f4f6fa'),bl=L('#2f86cf');
    for(const s of[-1,1]){box(.5,.08,2.2,wood,6.2,.48,s*3.2,g);box(.08,.5,2.2,wood,6.45,.8,s*3.2,g);for(const e of[-.9,.9])box(.45,.46,.07,dark,6.2,.23,s*3.2+e,g)}box(.7,1,.6,wm,6.3,.5,0,g);box(.72,.24,.62,bl,6.3,.8,0,g);
    if(!glow&&!ferme)for(let i=-2;i<=2;i++){box(1.3,.4,.4,wood,i*2.4,.2,-10.1,g);for(let j=0;j<4;j++){const I=LI[j%3];mx.position.set(i*2.4-.45+j*.3,.48,-10.1);mx.scale.setScalar(.2);mx.updateMatrix();if(I.count<nT*3)I.setMatrixAt(I.count++,mx.matrix)}}}
   g.traverse(o=>{if(o!==sun&&o.isMesh&&!o.isInstancedMesh){o.matrixAutoUpdate=false;o.updateMatrix()}});
