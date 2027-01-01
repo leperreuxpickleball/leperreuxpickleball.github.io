@@ -139,6 +139,10 @@ export class Player{
       fem&&o.top==='polo'?null:tex(`d/n_${gname}.jpg`,false,true),o.bot[0]==='skirt'?null:tex(`d/n_${fem?'f':'m'}short.jpg`,false,true),cbin('d/paddle.json'),o.look?cbin(`d/p${o.look.hair}.json`):null]);
     p.J=A.meta.J[B.meta.g].map(a=>new V3(...a));p.g=B.meta.g;if(BK){const q=Object.fromEntries(BK.meta.parts.map(m=>[m.name,geo(BK,m,true,null)])),hK=q.head;delete q.head;p.greffe={...q,head:await greffer(geo(B,B.meta.parts.find(m=>m.name==='head'),true,null),hK,o.look.face,o.look.hair,q)}}p.build(B,C0,{h,s,hr,sh,nt,nb,pa},pb,crest);if(o.look){p.cv=toiles();const q=await peindre(o.look,p.cv);for(const k of['head','hair'])p.mats[k].map=ctex(p.cv[k],true);p.forme(o.look,q)}return p;
   }
+  // Lumière noire (tournoi GLOW) : tissus, chaussures et raquette deviennent fluorescents
+  fluo(v){this.fl=v;const t=(m,c,i,map)=>{if(!m)return;m.emissive.set(v?c:'#000000');m.emissiveIntensity=v?i:1;m.emissiveMap=v&&map?m.map:null;m.needsUpdate=true},m=this.mats;
+    for(const k of['top','bot'])t(m[k],'#d9ccff',.62,true);t(m.shoe,'#cfc0ff',.7,true);for(const k of['sock','wrist','band','visor','cap'])t(m[k],'#'+m[k].color.getHexString(),.75);
+    const c=this.s>0||this.s===undefined?'#b8ff2e':'#ff5a2a';this.paddle.traverse(o=>{if(!o.isMesh)return;for(const q of[].concat(o.material))q.map?t(q,'#ffffff',.55,true):q!==this.pm.grip&&q!==this.pm.rest&&t(q,c,1)})}
   // Physique personnalisé
   async couleurs(l){const n=this.cn=(this.cn||0)+1,q=await peindre(l,this.cv);if(n===this.cn&&this.sk){for(const k of['head','hair'])this.mats[k].map.needsUpdate=true;this.teint(q)}}
   teint(q){const t=this.tint;this.mats.skin.color.setRGB(2*t[0]*q[0],2*t[1]*q[1],2*t[2]*q[2])}
@@ -168,7 +172,7 @@ export class Player{
     if(P.forme==='hybride'){const face=pm.face,bord=flat(P.bord),grip=flat(P.grip),M=new T.Mesh(hybride(P.mm),[face,bord]);g.scale.set(1,1,1);M.castShadow=true;g.add(M);
       const cy=(r1,r2,h,y,m)=>{const q=new T.Mesh(new T.CylinderGeometry(r1,r2,h,8),m);q.position.y=y;q.scale.z=.82;q.castShadow=true;g.add(q)};cy(.0165,.0165,.165,.045,grip);cy(.021,.0185,.022,.133,bord);cy(.019,.0195,.014,-.043,bord)}
     else for(const m of pb.meta.parts){const M=new T.Mesh(geo(pb,m,false),pm[m.name]);M.castShadow=true;g.add(M)}
-    root.add(pd);pd.scale.x=this.sens;
+    root.add(pd);pd.scale.x=this.sens;this.pm=pm;
     // état
     this.x=0;this.z=0;this.y=0;this.vx=0;this.vz=0;this.yaw=0;this.t=Math.random()*5;this.runT=0;this.run=0;this.sw=null;this.emo=null;this.ew=0;this.cr=0;
     this.G=Array.from({length:NB},()=>new Q4());this.P=Array.from({length:NB},()=>new V3());this.Eq=Array.from({length:NB},()=>new Q4());this.Er=new V3();this.look=0;

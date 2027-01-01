@@ -26,7 +26,8 @@ export const KITS=[
   {n:'Maillot Rio',a:'#ffd92e',b:'#1f9a50',c:'#2450b8',d:'#2450b8',s:'#ffd92e',win:12,t:'#2450b8'},
   {n:'Maillot Rome',a:'#8f1f2e',b:'#f0cf7a',c:'#ffffff',d:'#f6efe0',s:'#f0cf7a',win:13},
   {n:'Maillot Londres',a:'#16264a',b:'#c8202f',c:'#ffffff',d:'#ffffff',s:'#c8202f',win:14},
-  {n:'Maillot Melbourne',a:'#1b4f92',b:'#ffd23a',c:'#ffffff',d:'#1b4f92',s:'#ffd23a',win:15}];
+  {n:'Maillot Melbourne',a:'#1b4f92',b:'#ffd23a',c:'#ffffff',d:'#1b4f92',s:'#ffd23a',win:15},
+  {n:'Maillot Glow',a:'#17123a',b:'#b8ff2e',c:'#ff3fb4',d:'#17123a',s:'#b8ff2e',win:16,t:'#b8ff2e'}];
 // Chaussures. a = dessus, b = touches de couleur, c = lignes et semelle. Chaussure d'une marque partenaire : img:'d/ma-chaussure.jpg' (texture 256 x 256, même plan que d/sh0.jpg)
 // prix = pièces pour la débloquer ; sans prix, elle est offerte. Partenaire : ajouter marque:{n:'Nom',url:'https://…'}
 // La première est assortie à la tenue portée.
@@ -49,6 +50,8 @@ export const CAST=[P(0,'f','Camille','Duval','Pose la balle où elle veut.','#2a
 // Étapes du circuit. id = numéro des panneaux ; p = drapeau (d/drap_xx.png) ; pays = nom du pays ; need = id du tournoi à gagner avant ; lvl = difficulté de départ
 export const CITIES=[
   {id:0,n:'Paris',p:'fr',pays:'France',t:'Open de Paris',d:'Au pied de la grande tour, public connaisseur.',lvl:.18,out:'#9c3b33',court:'#2c56a8',kit:'#20407f',seat:'#2b6fd0',led:'#16244e'},
+  // Tournoi spécial, sans ville et ouvert d'office : glow = le stade de nuit en lumière noire (glow.js)
+  {id:16,n:'GLOW',t:'Tournoi GLOW',d:'La nuit, en lumière noire : lignes, balle et tenues fluo.',lvl:.3,glow:1,out:'#0d0728',court:'#140a38',kit:'#1c0e4c',seat:'#3a22a0',led:'#0b0524'},
   {id:2,n:'Miami',p:'us',pays:'États-Unis',t:'Miami Sunset Slam',d:'Néons, océan et coucher de soleil rose.',need:0,lvl:.36,out:'#5a1f78',court:'#e0558e',kit:'#b0307a',seat:'#e0558e',led:'#3a1450'},
   {id:3,n:'Da Nang',p:'vn',pays:'Vietnam',t:'Da Nang Dragon Cup',d:'Entre la plage et le pont du dragon.',need:2,lvl:0.40,out:'#1f8f88',court:'#b5382f',kit:'#8a221f',seat:'#2aa79f',led:'#14343a'},
   {id:6,n:'New York',p:'us',pays:'États-Unis',t:'New York Skyline Major',d:'Le soir, sous les projecteurs, au pied des tours.',need:3,lvl:0.45,out:'#2b3140',court:'#2f62b5',kit:'#1e3f7c',seat:'#3b6fd0',led:'#1c202a',night:1},
@@ -58,6 +61,8 @@ export const CITIES=[
   {id:13,n:'Rome',p:'it',pays:'Italie',t:'Roma Arena Cup',d:'Un tournoi de gladiateurs, à l’ombre des arcades.',need:12,lvl:0.63,out:'#a8563a',court:'#3f7f58',kit:'#2c5f42',seat:'#c9734f',led:'#4a2018'},
   {id:14,n:'Londres',p:'gb',pays:'Royaume-Uni',t:'London Grand Open',d:'La tour de l’horloge, la grande roue et un public royal.',need:13,lvl:0.68,out:'#24406b',court:'#3c8a55',kit:'#b3202f',seat:'#b3202f',led:'#16264a'},
   {id:15,n:'Melbourne',p:'au',pays:'Australie',t:'Melbourne World Finals',d:'La grande finale du circuit, au bord de la plage.',need:14,lvl:0.72,out:'#2a6fb5',court:'#1b4f92',kit:'#123a72',seat:'#3f9ae0',led:'#0f2c55'}];
+// Lieu de l'entraînement : n'apparaît pas dans le circuit (décor dans salle.js)
+export const CENTRE={id:17,n:'',t:"Centre d'entraînement",lvl:0,salle:1,out:'#24432f',court:'#2b3a68',kit:'#36488a',seat:'#2b3a68',led:'#17130f'};
 // Trois catégories par tournoi
 export const CATS=[{n:'Open',add:0,mul:1},{n:'Pro',add:.18,mul:1.8},{n:'Élite',add:.34,mul:3}];
 

@@ -1,7 +1,7 @@
 // Ciel, lumière et décor de chaque étape du circuit.
 import * as T from './three.js';
 const day={t:'#3f8fdc',m:'#9bcdf2',h:'#dcecf6',hs:'#dcecff',hg:'#4a5a80',hi:1.7,sc:'#fff1da',si:3.1,sp:[9,16,7]};
-export const SKY={9:day,0:{...day,t:'#5a8fc8',m:'#b9d2e6',h:'#e9eef2',sc:'#fff4e2'},1:{...day,t:'#2f93e6',m:'#8fd0f5',h:'#d9f0f8',si:3.4},
+export const SKY={9:day,17:{...day,t:'#6fb2e6',m:'#bfe0f2',h:'#e8f3f4',hs:'#fff3e0',hg:'#6a5a48',hi:1.75,sc:'#fff0d4',si:2.5,sp:[11,14,4]},16:{t:'#03010f',m:'#0f0634',h:'#3a1584',hs:'#9a78ff',hg:'#34199a',hi:1.7,sc:'#a487ff',si:1.6,sp:[6,13,5],night:1,fog:55,far:230,ex:1.1},0:{...day,t:'#5a8fc8',m:'#b9d2e6',h:'#e9eef2',sc:'#fff4e2'},1:{...day,t:'#2f93e6',m:'#8fd0f5',h:'#d9f0f8',si:3.4},
   2:{t:'#3a2a80',m:'#e8639c',h:'#ffc08a',hs:'#ffb6d6',hg:'#5a2f78',hi:1.75,sc:'#ffb070',si:3,sp:[-11,9,-6],fog:55,far:190},5:{...day,t:'#3a86d8',m:'#a8d3ef',h:'#f2ecdb',sc:'#ffeac4'},
   4:{t:'#4a90cf',m:'#c9dbe0',h:'#f6dfbd',hs:'#ffeed2',hg:'#9a5a36',hi:1.6,sc:'#ffdca6',si:3.4,sp:[10,13,6]},3:{...day,t:'#3a9ad0',m:'#a9dbe2',h:'#e6f4ea'},
   6:{t:'#050812',m:'#101b3c',h:'#2a3a66',hs:'#a9bcff',hg:'#26304c',hi:1.25,sc:'#f2f5ff',si:3.3,sp:[7,16,5],night:1,fog:60,far:260,ex:1.15},7:{...day,t:'#2c86dc',m:'#8ccaf2',h:'#dbeff6'},
