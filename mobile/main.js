@@ -2,6 +2,7 @@
 import * as T from './three.js';
 import {Player,KITS,PADS,TOPS,BOTS,padTex,cbin,loadAnim,clamp,lerp} from './player.js';
 import {stadium} from './stadium.js';
+import {drapeaux,langue,choisir,manque} from './langue.js';
 import {Match} from './match.js';
 const $=i=>document.getElementById(i),img=u=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=u});
 const auto=location.hash==='#demo';
@@ -90,7 +91,7 @@ const ui={
   score(m){const n=m.teams.map(t=>t.map(p=>p.o.name).join(' / ')),s=$('sc');s.replaceChildren();for(const t of[0,1]){const a=document.createElement('div'),b=document.createElement('div'),c=document.createElement('div');a.className='d';if(m.serveTeam===t){const q=m.dbl?m.srvNum:1;for(let i=0;i<q;i++)a.append(document.createElement('i'))}b.textContent=n[t];c.className='n';c.textContent=m.score[t];s.append(a,b,c)}},
   msg(a,b,c=''){const m=$('msg');m.className='on '+c;m.children[0].textContent=a;m.children[1].textContent=b||'';msgT=c?1.9:1.05},
   rally(n){$('info').textContent=n>4?n+' frappes':''},
-  serve(s){$('sv').hidden=!s;$('bsv').textContent=s==='run'?'Frapper':'Servir';$('btns').hidden=!!s;if(s==='ready'&&S.tips<4)tip('Touchez Servir pour lancer la jauge, puis touchez encore dans le vert ou l’orange. Rouge en haut : dehors. Rouge ou blanc en bas : filet.');if(!s&&M?.server().human&&S.tips<4&&M.stT>.3)tip('Touchez un coup avant que la balle arrive : plus tôt = plus fort. Le joystick choisit la direction.')},
+  serve(s){$('sv').hidden=!s;$('bsv').textContent=s==='run'?'Frapper':'Servir';$('btns').hidden=!!s;if(s==='ready'&&S.tips<4)tip('Placez-vous avec le joystick. Touchez Servir pour lancer la jauge, puis touchez encore dans le vert ou l’orange.');if(!s&&M?.server().human&&S.tips<4&&M.stT>.3)tip('Touchez un coup avant que la balle arrive : plus tôt = plus fort. Le joystick choisit la direction.')},
   over(win,sc){snd(win?'fanfare':'back');const last=S.round===3,c=win&&last;let h;$('hud').hidden=true;
     if(win){if(!last){S.round++}else{S.round=0;S.run=false}save()}
     h=c?`<h2>Vainqueur du Tournoi de la Marne</h2><div class="big">${sc[0]} - ${sc[1]}</div><p>Vous avez gagné la finale au Perreux. Merci d'avoir joué à la démo de Pickleball World Tour.</p>`:win?`<h2>Match gagné</h2><div class="big">${sc[0]} - ${sc[1]}</div><p>Prochain tour : ${ROUNDS[S.round]==='Finale'?'la finale':ROUNDS[S.round]} contre ${advNames(S.round).join(' et ')}.</p>`:`<h2>Match perdu</h2><div class="big">${sc[0]} - ${sc[1]}</div><p>Vous restez en ${ROUNDS[S.round]==='Finale'?'finale':ROUNDS[S.round]} : rejouez ce match pour continuer.</p>`;
@@ -114,8 +115,8 @@ async function start(){
 }
 function endMatch(){if(RP)finRP();M?.pl.forEach(p=>p.dispose());M=null;show(false);$('hud').hidden=true;wake?.release?.().catch?.(()=>{});wake=null;rel()}
 function pause(){if(!M||M.state==='over'||paused)return;paused=true;rel();const tg=(i,n,k)=>`<button class="tg" id="${i}">${n}<b>${S[k]?'Oui':'Non'}</b></button>`;
-  dialog(`<h2>Pause</h2><dl><dt>Service</dt><dd>relâchez dans le vert ou l’orange</dd><dt>Drive</dt><dd>frappe tendue</dd><dt>Amorti</dt><dd>balle courte dans la cuisine</dd><dt>Cuisine</dt><dd>zone près du filet : volée interdite</dd><dt>Lob</dt><dd>par-dessus l'adversaire</dd><dt>Smash</dt><dd>sur une balle haute</dd></dl>${tg('ta','Déplacement assisté','assist')}${tg('ts','Son','sound')}`,[['Reprendre',()=>{paused=false}],['Quitter le match',()=>{endMatch();home()},1]]);
-  $('ta').onclick=e=>{S.assist=!S.assist;M.assist=S.assist;save();e.currentTarget.lastChild.textContent=S.assist?'Oui':'Non'};$('ts').onclick=e=>{S.sound=!S.sound;if(AC)AC.g.gain.value=S.sound?1:0;save();e.currentTarget.lastChild.textContent=S.sound?'Oui':'Non'}}
+  dialog(`<h2>Pause</h2><dl><dt>Service</dt><dd>placez-vous avec le joystick, un toucher lance la jauge, le second frappe dans le vert ou l’orange</dd><dt>Drive</dt><dd>frappe tendue</dd><dt>Amorti</dt><dd>balle courte dans la cuisine</dd><dt>Cuisine</dt><dd>zone près du filet : volée interdite</dd><dt>Lob</dt><dd>par-dessus l'adversaire</dd><dt>Smash</dt><dd>sur une balle haute</dd></dl>${tg('ta','Déplacement assisté','assist')}${tg('ts','Son','sound')}`,[['Reprendre',()=>{paused=false}],['Quitter le match',()=>{endMatch();home()},1]]);
+  $('db').querySelector('.go').before(drapeaux(snd));$('ta').onclick=e=>{S.assist=!S.assist;M.assist=S.assist;save();e.currentTarget.lastChild.textContent=S.assist?'Oui':'Non'};$('ts').onclick=e=>{S.sound=!S.sound;if(AC)AC.g.gain.value=S.sound?1:0;save();e.currentTarget.lastChild.textContent=S.sound?'Oui':'Non'}}
 $('bp').onclick=pause;$('rep').addEventListener('pointerdown',()=>{if(RP)RP.t=1e9});document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();AC?.suspend?.()}else AC?.resume?.()});
 
 /* ---------- Commandes ---------- */
@@ -172,4 +173,5 @@ requestAnimationFrame(frame);
     stad=await s(stadium(scene,crestW));props();await s(cbin(`d/p${S.me}.json`));home();
     if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname+document.referrer))navigator.serviceWorker.register('sw.js').catch(()=>{});
   }catch(e){console.error(e);$('load').hidden=true;dialog('<h2>Chargement impossible</h2><p>Vérifiez votre connexion, puis rechargez la page.</p>',[['Recharger',()=>location.reload()]])}})();
-self.__pwt={get M(){return M},get RP(){return RP},S,start,tick,camera,render:()=>R.render(scene,cam),info:()=>R.info.render,set scr(v){screen=v},setup,set step(v){step=v},home};
+$('title').append(drapeaux(snd));
+self.__pwt={manque,choisir,get M(){return M},get RP(){return RP},S,start,tick,camera,render:()=>R.render(scene,cam),info:()=>R.info.render,set scr(v){screen=v},setup,set step(v){step=v},home};
