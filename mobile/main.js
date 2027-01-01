@@ -90,7 +90,7 @@ const ui={
   score(m){const n=m.teams.map(t=>t.map(p=>p.o.name).join(' / ')),s=$('sc');s.replaceChildren();for(const t of[0,1]){const a=document.createElement('div'),b=document.createElement('div'),c=document.createElement('div');a.className='d';if(m.serveTeam===t){const q=m.dbl?m.srvNum:1;for(let i=0;i<q;i++)a.append(document.createElement('i'))}b.textContent=n[t];c.className='n';c.textContent=m.score[t];s.append(a,b,c)}},
   msg(a,b,c=''){const m=$('msg');m.className='on '+c;m.children[0].textContent=a;m.children[1].textContent=b||'';msgT=c?1.9:1.05},
   rally(n){$('info').textContent=n>4?n+' frappes':''},
-  serve(s){$('sv').hidden=!s;$('btns').hidden=!!s;if(s==='ready'&&S.tips<4)tip('Maintenez Servir, relâchez dans le vert ou l’orange. Rouge en haut : dehors. Rouge ou blanc en bas : filet.');if(!s&&M?.server().human&&S.tips<4&&M.stT>.3)tip('Touchez un coup avant que la balle arrive : plus tôt = plus fort. Le joystick choisit la direction.')},
+  serve(s){$('sv').hidden=!s;$('bsv').textContent=s==='run'?'Frapper':'Servir';$('btns').hidden=!!s;if(s==='ready'&&S.tips<4)tip('Touchez Servir pour lancer la jauge, puis touchez encore dans le vert ou l’orange. Rouge en haut : dehors. Rouge ou blanc en bas : filet.');if(!s&&M?.server().human&&S.tips<4&&M.stT>.3)tip('Touchez un coup avant que la balle arrive : plus tôt = plus fort. Le joystick choisit la direction.')},
   over(win,sc){snd(win?'fanfare':'back');const last=S.round===3,c=win&&last;let h;$('hud').hidden=true;
     if(win){if(!last){S.round++}else{S.round=0;S.run=false}save()}
     h=c?`<h2>Vainqueur du Tournoi de la Marne</h2><div class="big">${sc[0]} - ${sc[1]}</div><p>Vous avez gagné la finale au Perreux. Merci d'avoir joué à la démo de Pickleball World Tour.</p>`:win?`<h2>Match gagné</h2><div class="big">${sc[0]} - ${sc[1]}</div><p>Prochain tour : ${ROUNDS[S.round]==='Finale'?'la finale':ROUNDS[S.round]} contre ${advNames(S.round).join(' et ')}.</p>`:`<h2>Match perdu</h2><div class="big">${sc[0]} - ${sc[1]}</div><p>Vous restez en ${ROUNDS[S.round]==='Finale'?'finale':ROUNDS[S.round]} : rejouez ce match pour continuer.</p>`;
@@ -123,12 +123,12 @@ const joy=$('joy'),kn=joy.firstElementChild;let jid=null,jx=0,jy=0;const inp=(x,
 function rel(){jid=null;joy.style.cssText='';kn.style.transform='';inp(0,0);document.querySelectorAll('.sb.on').forEach(b=>b.classList.remove('on'))}
 $('c').addEventListener('pointerdown',e=>{if(screen!=='match'||jid!==null||e.clientX>innerWidth*.56)return;jid=e.pointerId;jx=clamp(e.clientX,70,innerWidth);jy=clamp(e.clientY,70,innerHeight-66);joy.style.left=jx-62+'px';joy.style.top=jy-62+'px';joy.style.bottom='auto'});
 addEventListener('pointermove',e=>{if(e.pointerId!==jid)return;let x=(e.clientX-jx)/50,y=(e.clientY-jy)/50;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}kn.style.transform=`translate(${x*42}px,${y*42}px)`;inp(x,y)});
-for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerId===jid)rel();else if(M?.gauge)M.release();document.querySelectorAll('.sb.on').forEach(b=>b.classList.remove('on'))});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(e.pointerId===jid)rel();document.querySelectorAll('.sb.on').forEach(b=>b.classList.remove('on'))});
 document.querySelectorAll('.sb').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');M?.press(b.dataset.k)}));
 $('bsv').addEventListener('pointerdown',e=>{e.preventDefault();M?.press('drive')});
 addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(!e.target.closest?.('#opts,#db'))e.preventDefault()},{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
 const KEY={KeyJ:'drive',KeyL:'dink',KeyK:'lob',KeyI:'smash'},kd={};
-addEventListener('keydown',e=>{if(!M||e.repeat)return;kd[e.code]=1;if(KEY[e.code])M.press(KEY[e.code]);if(e.code==='Escape')pause();keys()});addEventListener('keyup',e=>{if(!M)return;delete kd[e.code];if(KEY[e.code])M.release();keys()});
+addEventListener('keydown',e=>{if(!M||e.repeat)return;kd[e.code]=1;if(KEY[e.code])M.press(KEY[e.code]);if(e.code==='Escape')pause();keys()});addEventListener('keyup',e=>{if(!M)return;delete kd[e.code];keys()});
 function keys(){if(jid!==null)return;const x=(kd.ArrowRight?1:0)-(kd.ArrowLeft?1:0),y=(kd.ArrowDown?1:0)-(kd.ArrowUp?1:0),l=Math.hypot(x,y)||1;inp(x/l,y/l)}
 const gpB=[];function pad(){const g=navigator.getGamepads?.()[0];if(!g||!M||jid!==null)return;const x=g.axes[0],y=g.axes[1];if(Math.hypot(x,y)>.2){inp(x,y);gpB.m=1}else if(gpB.m){inp(0,0);gpB.m=0}['lob','dink','drive','smash'].forEach((k,i)=>{const d=g.buttons[i]?.pressed;if(d&&!gpB[i])M.press(k);if(!d&&gpB[i])M.release();gpB[i]=d})}
 

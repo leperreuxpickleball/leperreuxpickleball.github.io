@@ -111,7 +111,7 @@ export class Match{
     this.snd(team===0?(this.hits>8||this.done?'cheer3':'cheer1'):this.hits>8?'cheer2':'ooh');this.stad.cheer(team===0?1:.55);
     this.ui.msg(why,this.done?'':info||(team===0?'Point pour vous':'Point adverse'),team===0?'good':'bad');this.ui.score(this);this.ui.rally(0);
   }
-  press(k){if(this.state==='serve'){if(this.server().human&&!this.gauge&&this.stT>.35){this.gauge={t:0};this.ui.serve('run')}return}if(this.state==='rally'){if(!this.shot||this.shot.k!==k)this.shot={k,t:this.time,neuf:true};}}
+  press(k){if(this.state==='serve'){if(this.gauge){if(this.gauge.t>.15)this.release()}else if(this.server().human&&this.stT>.35){this.gauge={t:0};this.ui.serve('run')}return}if(this.state==='rally'){if(!this.shot||this.shot.k!==k)this.shot={k,t:this.time,neuf:true};}}
   release(){if(this.state==='serve'&&this.gauge&&!this.gauge.done){this.gauge.done=true;this._sx=Math.abs(this.input.x)>.3?this.input.x:0;this.startServe(this.server(),this.gaugeQ());this.ui.serve(null)}}
   // la jauge accélère en montant : .65 = vitesse de départ (1 = vitesse constante)
   gaugeV(){let u=(this.gauge.t/.9545)%2;if(u>1)u=2-u;return .65*u+.35*u*u}
