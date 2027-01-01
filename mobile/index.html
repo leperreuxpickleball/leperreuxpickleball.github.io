@@ -59,7 +59,9 @@ h1,h2,.tt{font-family:Titre,Arial Narrow,sans-serif;font-weight:400;line-height:
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;color:#fff}#hud button{pointer-events:auto}
-#sc{position:absolute;top:calc(8px + var(--t));left:50%;transform:translateX(-50%);background:#fff;color:var(--navy);border-top:3px solid var(--pink);display:grid;grid-template-columns:14px minmax(0,auto) 40px;min-width:210px;max-width:calc(100vw - 130px);font-size:16px;line-height:26px}
+#tb{position:absolute;top:calc(8px + var(--t));left:calc(8px + var(--l));right:calc(66px + var(--r));display:flex;justify-content:center;align-items:stretch;gap:4px}
+#lg{position:relative;overflow:hidden;flex:none;width:74px;height:55px;background:#fff;color:#42557d;border-top:3px solid var(--pink);padding:4px;display:grid;place-items:center;text-align:center;font:400 16px/1 Titre}#lg img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain}@media (max-width:350px){#lg{width:58px}}@media (orientation:landscape){#tb{left:calc(66px + var(--l))}}
+#sc{background:#fff;color:var(--navy);border-top:3px solid var(--pink);display:grid;grid-template-columns:14px minmax(0,auto) 40px;min-width:150px;font-size:16px;line-height:26px}
 #sc>*{padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sc .d{padding:0;display:grid;place-items:center}#sc .d i{width:9px;height:9px;border-radius:50%;background:#8fbf00}#sc .n{font:400 22px/26px Titre;text-align:center;border-left:2px solid var(--navy)}#sc .n+*~*{border-top:0}
 #info{position:absolute;top:calc(68px + var(--t));left:0;right:0;text-align:center;font:400 19px/1 Titre;text-shadow:0 1px 6px #000a}
 #bp{position:absolute;right:calc(10px + var(--r));top:calc(8px + var(--t));width:48px;height:48px;background:#0b2350cc;display:grid;place-items:center}#bp:before{content:"";width:16px;height:18px;border:solid #fff;border-width:0 5px}
@@ -72,7 +74,7 @@ h1,h2,.tt{font-family:Titre,Arial Narrow,sans-serif;font-weight:400;line-height:
 #tip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(226px + var(--b));background:#fff;color:var(--navy);padding:10px 16px;width:max-content;max-width:min(88vw,430px);text-align:center;font-size:16px}
 @media (orientation:landscape){#tip{bottom:auto;top:calc(68px + var(--t));max-width:52vw;padding:7px 14px;font-size:15px}#msg{top:calc(70px + var(--t));gap:2px}#msg b{font-size:27px;padding:6px 20px 4px}#info{top:calc(44px + var(--t));left:67%;right:auto}}
 </style>
-<section id="hud" hidden><div id="sc"></div><div id="info"></div><button id="bp" aria-label="Pause"></button><div id="msg" role="status"><b></b><span></span></div>
+<section id="hud" hidden><div id="tb"><div id="lg"></div><div id="sc"></div></div><div id="info"></div><button id="bp" aria-label="Pause"></button><div id="msg" role="status"><b></b><span></span></div>
 <div id="joy"><i></i></div><div id="btns"><button class="sb" data-k="smash">Smash</button><button class="sb" data-k="lob">Lob</button><button class="sb" data-k="drive">Drive</button><button class="sb" data-k="dink">Amorti</button></div>
 <div id="sv" hidden><div class="g"><i></i></div><button id="bsv">Servir</button></div><div id="tip" hidden></div></section>
 

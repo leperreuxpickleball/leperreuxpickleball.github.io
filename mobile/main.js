@@ -96,6 +96,9 @@ const ui={
     dialog(h,[[c?'Retour au titre':win?'Voir le tableau':'Rejouer',()=>{if(c){endMatch();home()}else if(win){endMatch();step=STEPS().length-1;setup()}else{endMatch();start()}}],...(c?[]:[['Quitter',()=>{endMatch();home()},1]])])}};
 function tip(t){$('tip').textContent=t;$('tip').hidden=false;tipT=6}
 function dialog(h,bs){const d=$('db');d.innerHTML=h;for(const[n,f,a]of bs){const b=document.createElement('button');b.className='go'+(a?' alt':'');b.innerHTML=`<span>${n}</span>`;b.onclick=()=>{snd('ok');$('dlg').hidden=true;f()};d.append(b)}$('dlg').hidden=false}
+// Case à côté du score : mettre le logo dans d/ et indiquer img:'d/logo.png'. Sans logo, le texte « vide » s'affiche.
+const LOGO_SCORE={n:'',img:'',vide:'Votre logo'};
+function logo(m=LOGO_SCORE){const b=$('lg');b.replaceChildren();b.hidden=!m.img&&!m.vide;if(m.img){const i=new Image();i.alt=m.n;i.onerror=()=>b.hidden=true;i.src=m.img;b.append(i)}else b.textContent=m.vide||''}
 async function start(){
   screen='load';$('setup').hidden=true;$('dlg').hidden=true;$('title').hidden=false;$('bplay').hidden=$('bcont').hidden=true;$('load').hidden=false;const bar=$('load').firstChild;bar.style.width='5%';
   const r=S.round,names=advNames(r),club=typeof draw()[r][2]==='string',A=S.mode==='s'?[meDef()]:[meDef(),mateDef()];let n=0;const tot=A.length+names.length,tick=p=>{bar.style.width=5+95*++n/tot+'%';return p};
@@ -104,7 +107,7 @@ async function start(){
     const [a,b]=await Promise.all([Promise.all(A.map(p=>Player.load(spec(p),crest).then(tick))),Promise.all(advIds(r).map(mk))]);
     clearPv();a.forEach((p,i)=>{if(!i)p.padS=PADS[S.pad]});[...a,...b].forEach(p=>scene.add(p.root));
     M=new Match({teams:[a,b],level:S.mode==='s'?[.36,.62,.86,1.04][r]:LVL[r],target:S.pts,ui,snd,stad,assist:S.assist,auto});
-    M.intro=2.6;M.hold=true;$('title').hidden=true;$('hud').hidden=false;show(true);screen='match';paused=false;ui.score(M);ui.msg(ROUNDS[r]==='Finale'?'Finale':ROUNDS[r]+' de finale',(S.mode==='s'?meDef().name:A.map(p=>p.name).join(' / '))+' contre '+names.join(' / '));msgT=2.4;S.tips++;save();music('m_match');stad.cheer(.8);snd('cheer2',.7);
+    M.intro=2.6;M.hold=true;$('title').hidden=true;$('hud').hidden=false;show(true);screen='match';paused=false;logo();ui.score(M);ui.msg(ROUNDS[r]==='Finale'?'Finale':ROUNDS[r]+' de finale',(S.mode==='s'?meDef().name:A.map(p=>p.name).join(' / '))+' contre '+names.join(' / '));msgT=2.4;S.tips++;save();music('m_match');stad.cheer(.8);snd('cheer2',.7);
     try{wake=await navigator.wakeLock?.request('screen')}catch{}
   }catch(e){console.error(e);dialog('<h2>Chargement interrompu</h2><p>Vérifiez votre connexion, puis réessayez.</p>',[['Réessayer',start],['Retour',home,1]])}
 }
