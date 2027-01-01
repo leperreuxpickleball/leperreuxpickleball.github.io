@@ -1,0 +1,3 @@
+Personnages : Microsoft Rocketbox (licence MIT, voir Rocketbox-Licence.txt).
+Police : Barlow (licence SIL OFL, voir Police-Licence.txt).
+Moteur 3D : three.js (licence MIT, voir three-licence.txt).
