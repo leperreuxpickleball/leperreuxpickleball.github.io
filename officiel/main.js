@@ -21,7 +21,7 @@ const save=()=>{try{localStorage.setItem('pwt-3',JSON.stringify(S))}catch{}};
 // Joueurs créés par l'utilisateur : 100 = joueuse, 101 = joueur
 const MINE=[['f',100,'Ma joueuse','skirt'],['m',101,'Mon joueur','short']].map(([sex,id,first,bot])=>({id,sex,first,top:'tee',bot,c:'#2a63d8',d:'Votre création.',get name(){return S.mine[sex].first},get pays(){return S.mine[sex].pays},get gauche(){return!!S.mine[sex].gauche},get look(){return S.mine[sex]}}));
 let MP={};try{MP=JSON.parse(localStorage.getItem('pwt-faces')||'{}')}catch{}
-const who=id=>MINE.find(p=>p.id===id)||CAST.find(p=>p.id===id),me=()=>who(S.me),city=id=>CITIES.find(c=>c.id===id),open=c=>c.need===undefined||!!S.cups[c.need+'-0']||S.own.villes.includes(c.id);
+const who=id=>MINE.find(p=>p.id===id)||CAST.find(p=>p.id===id),me=()=>who(S.me),city=id=>CITIES.find(c=>c.id===id),open=c=>S.tout||c.need===undefined||!!S.cups[c.need+'-0']||S.own.villes.includes(c.id);
 // Petit drapeau d'un joueur
 const fl=c=>drapeau(c,langue()==='en');
 const drap=c=>`<img class="dr" src="d/drap_${c.p}.png" alt="${c.pays}">`,lieu=c=>`${c.n} ${drap(c)}`;
@@ -142,9 +142,9 @@ function go(pg,a=null,keep){
     o.append(el('div','','<div id="xp"><i style="width:'+Math.min(100,S.xp/need()*100)+'%"></i></div>'),h,...(INSCRIPTION.active?[mc]:[]))},
   tour(){T1('Circuit mondial');clearPv();
     for(const c of CITIES){const ok=open(c),b=el('button','city'+(ok?'':' lock'),`<img src="d/city${c.id}.jpg" alt="" loading="lazy"><span><b>${lieu(c)}</b>${c.t}</span>${ok?`<span class="tr" aria-label="Trophées">${CATS.map((_,i)=>`<i class="${S.cups[c.id+'-'+i]?'on':''}"></i>`).join('')}</span>`:`<span>Gagnez ${city(c.need).n}</span>`}`);b.onclick=()=>{snd('nav',.6);ok?go('city',c.id):dialog(`<h2>${lieu(c)}</h2><p>Gagnez ${city(c.need).t} pour débloquer ${c.t}.</p>`,[open(city(c.need))?[`Jouer ${city(c.need).n}`,()=>go('city',c.need)]:['Fermer',()=>{}],[`Débloquer : ${PRIX.ville} pièces`,()=>buy(PRIX.ville,()=>S.own.villes.push(c.id)),1]])};o.append(b)}o.append(el('div','','D’autres villes arrivent bientôt.'))},
-  city(){const c=city(a),won=i=>S.cups[c.id+'-'+i];T1('');$('sh').innerHTML=lieu(c);S.cat??=0;if(S.cat&&!won(S.cat-1))S.cat=0;setCity(c.id);preview(S.mode==='s'?[me()]:[me(),mate(S.mode)]);
+  city(){const c=city(a),won=i=>S.cups[c.id+'-'+i];T1('');$('sh').innerHTML=lieu(c);S.cat??=0;if(S.cat&&!S.tout&&!won(S.cat-1))S.cat=0;setCity(c.id);preview(S.mode==='s'?[me()]:[me(),mate(S.mode)]);
     if(c.marque){const r=el('div','row2',`<span><small>Tournoi présenté par</small><b>${c.marque.n}</b></span>`);if(c.marque.url){const l=el('a','mini alt','Découvrir');l.href=c.marque.url;l.target='_blank';l.rel='noopener sponsored';r.append(l)}o.append(r)}
-    o.append(el('div','',`<b class="tt" style="font-size:22px">${c.t}</b><div>${c.d}</div>`),lab('Catégorie'),grid('s3',...CATS.map((q,i)=>{const ok=!i||won(i-1);return btn(S.cat===i,`<b>${q.n}</b><small>${ok?(won(i)?'Gagné':'Gains x'+String(q.mul).replace('.',',')):'Gagnez '+CATS[i-1].n}</small>`,()=>{if(ok){S.cat=i;save();go('city',a)}},ok?'':'no')})),lab('Format'),seg(MODES,S.mode,v=>S.mode=v));
+    o.append(el('div','',`<b class="tt" style="font-size:22px">${c.t}</b><div>${c.d}</div>`),lab('Catégorie'),grid('s3',...CATS.map((q,i)=>{const ok=S.tout||!i||won(i-1);return btn(S.cat===i,`<b>${q.n}</b><small>${ok?(won(i)?'Gagné':'Gains x'+String(q.mul).replace('.',',')):'Gagnez '+CATS[i-1].n}</small>`,()=>{if(ok){S.cat=i;save();go('city',a)}},ok?'':'no')})),lab('Format'),seg(MODES,S.mode,v=>S.mode=v));
     if(S.mode!=='s'){const l=mates(S.mode);o.append(lab('Partenaire'),grid('two',...l.map(p=>btn(mate(S.mode)===p,`${face(p.id)}<span>${p.first}<b>${p.name} ${fl(p.pays)}</b></span>`,()=>{S.mate=p.id;save();go('city',a)},'pic'))))}
     o.append(lab('Longueur des matchs'),seg([[5,'5 points'],[7,'7 points'],[11,'11 points']],S.pts,v=>S.pts=v));
     const tr=[...PADS,...KITS].filter(x=>x.win===c.id).map(x=>x.n);if(!won(0))o.append(el('div','row2',`<span><small>À gagner</small><b>${tr.join(' et ')}</b></span>`));
@@ -337,6 +337,13 @@ function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,(n-lastT)/1
   fs+=dt;if(RP){fs=fn=0}else if(++fn===90){const f=90/fs;if(f<44&&dpr>1){slow++;if(slow>1){dpr=Math.max(1,dpr-.25);size();R.render(scene,cam);slow=0}}else slow=0;fs=fn=0}}
 requestAnimationFrame(frame);
 
+// Mode « tout débloqué », pour essayer et montrer le jeu : 5 touchers rapides sur le logo de l'écran d'accueil. La vraie progression est mise de côté et se retrouve de la même façon.
+// À retirer avant l'ouverture au public : effacer ce bloc.
+{const CLES=['own','cups','coins','sp','lvl','xp','att','stats','claim','jour','cup','top','bot','kit','shoe','pad','acc','lens','me','mate','cat'];let n=0,t0=0;const g=$('title').querySelector('img');
+ g.addEventListener('pointerdown',()=>{const t=performance.now();n=t-t0<700?n+1:1;t0=t;if(n<5||$('bplay').hidden)return;n=0;
+  if(S.tout)return dialog('<h2>Tout est débloqué</h2><p>Revenir à votre vraie progression ?</p>',[['Revenir à ma progression',()=>{const a=S.avant||{};for(const k of CLES)if(k in a)S[k]=a[k];else delete S[k];for(const k of CLES)if(S[k]===undefined)S[k]=structuredClone(DEF[k]);S.tout=false;delete S.avant;save();home()}],['Garder tout débloqué',()=>{},1]]);
+  dialog('<h2>Tout débloquer ?</h2><p>Tournois, catégories, champions, raquettes, tenues, chaussures et accessoires. Votre progression est mise de côté : refaites le même geste pour la retrouver.</p>',[['Tout débloquer',()=>{S.avant=structuredClone(Object.fromEntries(CLES.map(k=>[k,S[k]])));S.tout=true;
+   S.own={villes:CITIES.map(c=>c.id),pads:PADS.map((_,i)=>i),kits:KITS.map((_,i)=>i),shoes:SHOES.map((_,i)=>i),accs:ACCS.map(q=>q.id),lens:true,cast:CAST.map(p=>p.id)};S.coins=99999;S.sp+=30;save();snd('fanfare',.6);home()}],['Annuler',()=>{},1]])})}
 $('binst').onclick=()=>{unlock();snd('ok');install()};
 /* ---------- Démarrage ---------- */
 (async()=>{const bar=$('load').firstChild;let n=0;const s=p=>p.then(v=>{bar.style.width=++n/5*100+'%';return v});
