@@ -78,7 +78,7 @@ function setup(){
 }
 $('snext').onclick=()=>{snd('ok');if(STEPS()[step]==='draw')return start();step++;if(STEPS()[step]==='draw'){S.run=true;save()}setup()};
 $('sback').onclick=()=>{snd('back');if(!step||S.run&&S.round&&STEPS()[step]==='draw'){home()}else{step--;setup()}};
-function home(){screen='title';clearPv();show(false);$('setup').hidden=$('hud').hidden=$('dlg').hidden=true;$('title').hidden=false;$('load').hidden=true;$('boff').hidden=$('bplay').hidden=false;$('bplay').firstChild.textContent=S.run&&S.round?'Nouveau tournoi':'Jouer';$('bcont').hidden=!(S.run&&S.round);music('m_menu')}
+function home(){screen='title';clearPv();show(false);$('setup').hidden=$('hud').hidden=$('dlg').hidden=true;$('title').hidden=false;$('load').hidden=true;$('bplay').hidden=false;$('bplay').firstChild.textContent=S.run&&S.round?'Nouveau tournoi':'Jouer';$('bcont').hidden=!(S.run&&S.round);music('m_menu')}
 $('bplay').onclick=()=>{unlock();snd('ok');full();S.round=0;S.run=false;save();step=0;setup()};
 $('bcont').onclick=()=>{unlock();snd('ok');full();step=STEPS().length-1;setup()};
 function full(){if(matchMedia('(pointer:coarse)').matches)document.documentElement.requestFullscreen?.({navigationUI:'hide'}).catch(()=>{})}
@@ -93,11 +93,11 @@ const ui={
   over(win,sc){snd(win?'fanfare':'back');const last=S.round===3,c=win&&last;let h;$('hud').hidden=true;
     if(win){if(!last){S.round++}else{S.round=0;S.run=false}save()}
     h=c?`<h2>Vainqueur du Tournoi de la Marne</h2><div class="big">${sc[0]} - ${sc[1]}</div><p>Vous avez gagné la finale au Perreux. Merci d'avoir joué à la démo de Pickleball World Tour.</p>`:win?`<h2>Match gagné</h2><div class="big">${sc[0]} - ${sc[1]}</div><p>Prochain tour : ${ROUNDS[S.round]==='Finale'?'la finale':ROUNDS[S.round]} contre ${advNames(S.round).join(' et ')}.</p>`:`<h2>Match perdu</h2><div class="big">${sc[0]} - ${sc[1]}</div><p>Vous restez en ${ROUNDS[S.round]==='Finale'?'finale':ROUNDS[S.round]} : rejouez ce match pour continuer.</p>`;
-    dialog(h,[[c?'Retour au titre':win?'Voir le tableau':'Rejouer',()=>{if(c){endMatch();home()}else if(win){endMatch();step=STEPS().length-1;setup()}else{endMatch();start()}}],...(c?[]:[['Quitter',()=>{endMatch();home()},1]]),['Télécharger la version officielle',()=>{location.href='../jeu/'},1]])}};
+    dialog(h,[[c?'Retour au titre':win?'Voir le tableau':'Rejouer',()=>{if(c){endMatch();home()}else if(win){endMatch();step=STEPS().length-1;setup()}else{endMatch();start()}}],...(c?[]:[['Quitter',()=>{endMatch();home()},1]])])}};
 function tip(t){$('tip').textContent=t;$('tip').hidden=false;tipT=6}
 function dialog(h,bs){const d=$('db');d.innerHTML=h;for(const[n,f,a]of bs){const b=document.createElement('button');b.className='go'+(a?' alt':'');b.innerHTML=`<span>${n}</span>`;b.onclick=()=>{snd('ok');$('dlg').hidden=true;f()};d.append(b)}$('dlg').hidden=false}
 async function start(){
-  screen='load';$('setup').hidden=true;$('dlg').hidden=true;$('title').hidden=false;$('bplay').hidden=$('bcont').hidden=$('boff').hidden=true;$('load').hidden=false;const bar=$('load').firstChild;bar.style.width='5%';
+  screen='load';$('setup').hidden=true;$('dlg').hidden=true;$('title').hidden=false;$('bplay').hidden=$('bcont').hidden=true;$('load').hidden=false;const bar=$('load').firstChild;bar.style.width='5%';
   const r=S.round,names=advNames(r),club=typeof draw()[r][2]==='string',A=S.mode==='s'?[meDef()]:[meDef(),mateDef()];let n=0;const tot=A.length+names.length,tick=p=>{bar.style.width=5+95*++n/tot+'%';return p};
   try{
     const mk=(i,k)=>{const[,sex,c]=ADV[i],q=MESH[i]||['tank',sex==='f'?'skirt':'short'],kit={a:club?'#0f6f6a':c,b:'#f4f6fa',c:club?'#ffd23a':'#12182a',d:club?'#f4f6fa':'#1b2233',s:'#ffffff',t:'#fff'};return Player.load({id:i,sex,top:q[0],bot:[q[1],q[1]==='short'?'bande':'uni'],kit,pad:(i+1)%3,name:names[k],cap:club},crest).then(tick)};
