@@ -33,7 +33,7 @@ export class Match{
     else{const l=this.score[this.serveTeam]%2?-1:1;this.teams[0][0].lane=this.teams[1][0].lane=l}}
   setup(first){
     this.lanes();this.hits=0;this.path=null;this.live=false;const S=this.server();this.receiver=this.teams[1-this.serveTeam].find(p=>p.lane===S.lane);
-    for(const p of this.pl){p.plan=null;p.net=false;p.emote(null);let x=p.lane*1.5,z=6.95;
+    for(const p of this.pl){p.plan=null;p.perdu=-1;p.volT=0;p.net=false;p.emote(null);let x=p.lane*1.5,z=6.95;
       if(p===S){x=p.lane*(this.dbl?1.5:.8);z=HL+.42}else if(p.team!==this.serveTeam){if(p===this.receiver)z=7.25;else{z=KZ+.4;p.net=true}}
       p.goal={x:p.s*x,z:p.s*z};if(first){p.x=p.goal.x;p.z=p.goal.z}}
     this.state='serve';this.stT=0;this.gauge=null;this.shot=null;this.input.press=null;this.ui.score(this);this.ui.serve(S.human?'ready':null);
@@ -49,13 +49,13 @@ export class Match{
   }
   // Meilleur point de contact pour un joueur
   plan(p,min){
-    const a=this.path,s=p.s,vol=this.hits>=3;let best=null;const spd=p.spd;
+    const a=this.path,s=p.s,vol=this.hits>=3;let best=null;const spd=p.spd,dedans=p.z*s<KZ+.02&&!(p.human&&(Math.hypot(this.input.x,this.input.y)>.18||this.shot?.k==='smash'||!this.assist));
     for(let i=Math.max(0,Math.ceil((min-a.t0)/H));i<a.n;i+=4){const q=i*4,b=a.P[q+3];if(b>1)break;if(b===0&&!vol)continue;const x=a.P[q],y=a.P[q+1],z=a.P[q+2],d=z*s;
       if(d<.14||y<.1||y>2.55)continue;const t=a.t0+i*H;
       const over=y>1.6,f=(px)=>Math.abs(px-p.x);let sx,side='fh';if(over)sx=x-s*.22;else{const A=x-s*.66,B=x+s*.56;if(f(A)<=f(B)+.25)sx=A;else{sx=B;side='bh'}}
       let sz=s*(d+(over?.34:.44));if(b===0&&sz*s<KZ+.1){if(d<KZ-.42)continue;sz=s*(KZ+.1)}if(sz*s<.35)sz=s*.35;
       const dist=Math.max(0,Math.hypot(sx-p.x,sz-p.z)-.12),slack=t-this.time-dist/spd-.1;
-      let c=(t-this.time)*.28+Math.abs(y-.95)*.45+(slack<0?2-slack*6:0);if(y>1.55&&y<2.35)c-=b===0?.45:.2;if(b===0&&y<.65)c+=.45;if(b===1&&y<.3)c+=.5;
+      let c=(t-this.time)*.28+Math.abs(y-.95)*.45+(slack<0?2-slack*6:0);if(y>1.55&&y<2.35)c-=b===0?.45:.2;if(b===0&&y<.65)c+=.45;if(b===0&&dedans)c+=3;if(b===1&&y<.3)c+=.5;
       if(!best||c<best.cost)best={t,x:sx,z:sz,side:over?'sm':side,c:new V(x,y,z),b,cost:c};}
     return best;
   }
@@ -88,13 +88,16 @@ export class Match{
     if(p.human&&k!=='lob')tx=clamp(tx,-HW+.06,HW-.06);
     if(bad){if(rnd()<.5){cl=-.3;tm*=.86}else if(rnd()<.5)td=HL+rr(.15,.8);else tx=Math.sign(tx||1)*(HW+rr(.15,.6))}
     const v=launch(c,tx,-s*td,tm,cl),sp=v.length();this.incoming=sp;
+    // règle de la cuisine : pas de volée les pieds dans la zone ; après une volée, le joueur est retenu derrière la ligne
+    const vol=pl.b===0&&this.hits>0,faute=vol&&(pl.cui||Math.abs(p.z)<KZ-.02);if(vol)p.volT=this.time+.45;else p.volT=0;
     this.fire(c,v,p,k);const tm2=this.teams[p.team];
     if(this.hits===2)tm2.forEach(q=>q.net=this.dbl||k!=='drive');else if(k==='dink'&&this.hits>2)tm2.forEach(q=>q.net=true);else if(k==='lob'&&d<4)p.net=true;else if(d>5.2)p.net=this.dbl?p.net:false;else if(d<3.6)p.net=true;
     if(k==='lob')this.teams[1-p.team].forEach(q=>q.net=q.net&&Math.abs(this.path.B[0]?.z||0)<4.5);
     this.snd(sp>17?'hit_hard':sp>9?'hit_mid':'hit_soft');if(k==='smash'){this.ui.msg('Smash !',Math.round(sp*3.6)+' km/h');this.shake=.12;this.stad.cheer(.35)}
     else if(p.human&&low)this.ui.msg('Trop basse','Smashez une balle au-dessus de la tête');else if(p.human&&ch>.9&&k==='drive')this.ui.msg('Bien chargé !',Math.round(sp*3.6)+' km/h');
-    if(this.hits>8&&this.hits%4===0)this.stad.cheer(.3);this.ui.rally(this.hits);
+    if(this.hits>8&&this.hits%4===0)this.stad.cheer(.3);this.ui.rally(this.hits);if(faute)this.cuisine(p);
   }
+  cuisine(p){p.volT=0;this.slow=0;this.point(1-p.team,'Volée dans la cuisine !')}
   point(team,why){
     if(this.state!=='rally')return;this.state='point';this.stT=0;this.live=false;const sv=this.serveTeam;let info;this.won=team;
     for(const p of this.pl){p.plan=null;p.goal=null}
@@ -106,23 +109,37 @@ export class Match{
     this.snd(team===0?(this.hits>8||this.done?'cheer3':'cheer1'):this.hits>8?'cheer2':'ooh');this.stad.cheer(team===0?1:.55);
     this.ui.msg(why,this.done?'':info||(team===0?'Point pour vous':'Point adverse'),team===0?'good':'bad');this.ui.score(this);this.ui.rally(0);
   }
-  press(k){if(this.state==='serve'){if(this.server().human&&!this.gauge&&this.stT>.35){this.gauge={t:0};this.ui.serve('run')}return}if(this.state==='rally'){if(!this.shot||this.shot.k!==k)this.shot={k,t:this.time};}}
+  press(k){if(this.state==='serve'){if(this.server().human&&!this.gauge&&this.stT>.35){this.gauge={t:0};this.ui.serve('run')}return}if(this.state==='rally'){if(!this.shot||this.shot.k!==k)this.shot={k,t:this.time,neuf:true};}}
   release(){if(this.state==='serve'&&this.gauge&&!this.gauge.done){this.gauge.done=true;this._sx=Math.abs(this.input.x)>.3?this.input.x:0;this.startServe(this.server(),this.gaugeQ());this.ui.serve(null)}}
   gaugeV(){const u=(this.gauge.t/1.05)%2;return u<1?u:2-u}
   gaugeQ(){const v=this.gaugeV();return clamp(1-Math.abs(v-.86)/.6)}
   startServe(p,q){const s=p.s,c=new V(p.x+s*.36,.78,p.z-s*.42);p.swing('sv',.5,c);this.srv={t:this.time+.5,q,p};this.toss=this.hand(p)}
+  // La balle va-t-elle passer là où se trouve le joueur ? Renvoie la vitesse de côté pour la laisser passer
+  ecart(p){const a=this.path;if(!a||this.last===p||this.state!=='rally'&&this.state!=='point')return 0;if(p.hit)return 0;
+    const i0=Math.max(0,Math.ceil((this.time-a.t0)/H)),dir=Math.sign(a.P[i0*4+2]-p.z)||1;if(i0>=a.n)return 0;
+    for(let i=i0;i<Math.min(a.n,i0+84);i+=2){const q=i*4,dz=a.P[q+2]-p.z;if(dz*dir>.06)continue;const y=a.P[q+1],dx=p.x-a.P[q];if(y>1.95)return 0;const w=.52;if(Math.abs(dx)>=w)return 0;
+      if(!p.cote||this.time>p.coteT)p.cote=Math.abs(dx)>.08?Math.sign(dx):p.plan?Math.sign(p.plan.x-a.P[q])||-p.s:-p.s;p.coteT=this.time+.35;const t=Math.max(.05,i*H-(this.time-a.t0));return p.cote*clamp((w-dx*p.cote)/t*1.3,.4,5.2)}
+    return 0}
+  // Balle sur le corps : elle rebondit au lieu de traverser, et c'est une faute du joueur touché
+  corps(p,a,b){if(p===this.last||p.hit||this.path.corps)return false;const e=p.ech||1;
+    for(let k=0;k<=6;k++){const u=k/6,y=lerp(a.y,b.y,u);if(y<.06||y>1.72*e)continue;const x=lerp(a.x,b.x,u)-p.x,z=lerp(a.z,b.z,u)-p.z,d=Math.hypot(x,z);if(d>.2)continue;
+      const n=d>.01?1/d:0,c=new V(p.x+x*n*.23,Math.max(y,.1),p.z+z*n*.23),L=this.last;const t=path(c,new V(x*n*1.3,.9,z*n*1.3));t.t0=this.time;t.corps=true;t.net=this.path.net;this.path=t;this.nb=0;this.netSnd=false;this.ball.copy(c);this.snd('hit_soft',.6);
+      if(this.state==='rally'&&L.team!==p.team)this.point(L.team,'Balle au corps !');return true}
+    return false}
   move(p,dt){const now=this.time;
-    let gx=p.x,gz=p.z,sp=p.spd;const I=this.input,man=p.human&&Math.hypot(I.x,I.y)>.18&&this.state==='rally'&&!(this.shot&&p.plan&&this.assist);let vx,vz;
+    let gx=p.x,gz=p.z,sp=p.spd;const I=this.input,man=p.human&&Math.hypot(I.x,I.y)>.18&&this.state==='rally'&&!p.hit&&!(this.shot&&p.plan&&this.assist);let vx,vz;
     if(man){vx=I.x*sp;vz=I.y*sp}
     else{
-      if(this.state==='serve'||p.goal){if(p.goal){gx=p.goal.x;gz=p.goal.z;sp=5.4}}
+      if(p.hit&&this.state==='rally'){gx=p.hit.pl.x;gz=p.hit.pl.z;const l=Math.max(.05,p.hit.pl.t-now);sp=clamp(Math.hypot(gx-p.x,gz-p.z)/l*1.25,sp,sp*(p.human?1.7:1.3))}
+      else if(this.state==='serve'||p.goal){if(p.goal){gx=p.goal.x;gz=p.goal.z;sp=5.4}}
       else if(this.state==='point'){gx=p.x;gz=p.z}
       else if(now<p.rt&&!p.human){gx=p.x;gz=p.z}
       else if(p.plan&&(!p.human||this.assist)){gx=p.plan.x;gz=p.plan.z}
       else if(!p.human||this.assist){const bx=this.ball.x,s=p.s;if(this.dbl)gx=s*p.lane*1.45+bx*.22;else gx=bx*.28;gz=s*(p.net?KZ+.38:6.85);if(this.hits===1&&p.team===this.serveTeam)gz=s*7.05;sp*=.85}
-      const dx=gx-p.x,dz=gz-p.z,d=Math.hypot(dx,dz),v=Math.min(sp,d*7);vx=d>.02?dx/d*v:0;vz=d>.02?dz/d*v:0}
-    if(p.sw&&p.sw.t>-.12&&p.sw.t<.2){vx*=.35;vz*=.35}
-    const a=Math.min(1,dt*11);p.vx+=(vx-p.vx)*a;p.vz+=(vz-p.vz)*a;p.x=clamp(p.x+p.vx*dt,-6.2,6.2);p.z+=p.vz*dt;const q=clamp(p.z*p.s,.32,9.6);p.z=q*p.s;
+      const dx=gx-p.x,dz=gz-p.z,d=Math.hypot(dx,dz),v=Math.min(sp,d*(p.hit?14:7));vx=d>.02?dx/d*v:0;vz=d>.02?dz/d*v:0}
+    if(p.sw&&!p.hit&&p.sw.t<.2){vx*=.35;vz*=.35}
+    const ev=this.ecart(p);if(ev)vx=ev>0?Math.max(vx,ev):Math.min(vx,ev);
+    const a=Math.min(1,dt*(ev||p.hit?18:11));p.vx+=(vx-p.vx)*a;p.vz+=(vz-p.vz)*a;p.x=clamp(p.x+p.vx*dt,-6.2,6.2);p.z+=p.vz*dt;let q=clamp(p.z*p.s,.32,9.6);if(p.volT>now&&this.state==='rally'){q=Math.max(q,KZ+.03)}else if(p.hit&&!p.hit.pl.cui&&p.hit.pl.b===0&&q<KZ+.03)q=KZ+.03;p.z=q*p.s;
     // regard vers la balle
     const an=Math.atan2(this.ball.x-p.x,this.ball.z-p.z);let r=an-p.yaw;r=Math.atan2(Math.sin(r),Math.cos(r));p.look+=(clamp(r,-.8,.8)*.55-p.look)*Math.min(1,dt*6);
     const by=p.s>0?Math.PI:0;p.yaw=by+clamp(Math.abs(r)<1.6?r:0,-.5,.5)*(p.sw?0:.35)*(this.state==='rally'?1:0);
@@ -133,7 +150,7 @@ export class Match{
       if(this.srv){const k=clamp(1-(this.srv.t-now)/.5),c=S.sw?.c;if(c)this.ball.lerpVectors(this.hand(S),c,clamp((k-.35)/.65)**1.5);if(now>=this.srv.t){const s=this.srv;this.srv=null;this.state='rally';this.doServe(s.p,s.q)}}
       else{this.ball.copy(this.hand(S));if(this.gauge)this.gauge.t+=dt;else if(!S.human&&this.stT>1.5&&!this.hold&&Math.hypot(S.goal.x-S.x,S.goal.z-S.z)<.25)this.startServe(S,rr(.45,.95))}
     }
-    if(this.path&&this.state!=='serve'){const b=this.at(now,this.ball);
+    if(this.path&&this.state!=='serve'){const av=this._av||=new V();av.copy(this.ball);const b=this.at(now,this.ball);if(av.distanceToSquared(this.ball)<1)for(const p of this.pl)if((p.team!==this.last.team||this.state==='point')&&this.corps(p,av,this.ball))break;
       if(this.netSnd&&Math.abs(this.ball.z)<.25&&this.ball.y<1.1){this.netSnd=false;this.snd('net')}
       if(b>this.nb){this.nb=b;if(b<4)this.snd('bounce');const B=this.path.B[b-1];
         if(this.state==='rally'&&b===1){const t=this.last.team,own=Math.sign(B.z)===this.last.s;
@@ -143,11 +160,13 @@ export class Match{
         else if(this.state==='rally'&&b===2)this.point(this.last.team,this.type==='smash'?'Smash gagnant !':this.type==='serve'?'Ace !':this.type==='dink'?'Amorti gagnant !':'Coup gagnant !')}
     }
     if(this.state==='rally')for(const p of this.pl){
-      if(p.hit){if(now>=p.hit.pl.t){const h=p.hit;p.hit=null;if(Math.hypot(h.pl.c.x-p.x,h.pl.c.z-p.z)<(p.human?1.45:1.18)+(p.padS?p.padS.rea*.3:0)){this.strike(p,h.pl,h.sh);break}else if(p.human)this.ui.msg('Trop loin !','')}continue}
+      if(p.hit){if(now>=p.hit.pl.t){const h=p.hit;p.hit=null;if(Math.hypot(h.pl.c.x-p.x,h.pl.c.z-p.z)<(p.human?1.45:1.18)+(p.padS?p.padS.rea*.3:0)&&(h.pl.c.z-p.z)*p.s<.15&&now-h.pl.t<.05){this.strike(p,h.pl,h.sh);break}else{const n=this.plan(p,now+.12);p.sw=null;if(n&&Math.hypot(n.x-p.x,n.z-p.z)<(n.t-now)*p.spd*1.2+.3)p.plan=n;else{p.plan=null;p.perdu=this.hits;if(p.human)this.ui.msg('Trop loin !','')}}}continue}
+      if(!p.plan&&p.human&&p.perdu!==this.hits&&this.shot&&!this.path.corps&&this.last.team!==p.team&&!this.teams[p.team].some(q=>q!==p&&(q.plan||q.hit)))p.plan=this.plan(p,now+.1);
       if(!p.plan)continue;
       if(p.human){
         const man=Math.hypot(this.input.x,this.input.y)>.18&&!(this.shot&&this.assist);
         if(now>p.plan.t-.07||man&&(p._rp=(p._rp||0)+dt)>.08){p._rp=0;p.plan=this.plan(p,now+.12);if(!p.plan)continue}
+        if(this.shot&&this.shot.neuf){this.shot.neuf=false;if(p.plan.t-now>.16){const n=this.plan(p,now+.14);if(n)p.plan=n}}
         if(this.shot&&now>=p.plan.t-LEAD){const I=this.input,aim=Math.hypot(I.x,I.y)>.25,ch=clamp((p.plan.t-this.shot.t)/.75);p.hit={pl:p.plan,sh:{k:this.shot.k,ch,ax:aim?clamp(I.x*1.15,-.95,.95):rr(-.35,.35),ad:aim?clamp(-I.y,-1,1):0,live:true}};this.begin(p)}
       }else if(now>=p.plan.t-LEAD){const sh=this.choose(p,p.plan);p.hit={pl:p.plan,sh};this.begin(p)}
     }else for(const p of this.pl)p.hit=null;
@@ -156,5 +175,5 @@ export class Match{
     for(const p of this.pl){this.move(p,dt);p.update(dt)}
     if(this.state==='point'&&this.stT>(this.done?3.4:2.3)){if(this.done){this.state='over';this.ui.over(this.score[0]>this.score[1],this.score)}else{this.setup()}}
   }
-  begin(p){const {pl,sh}=p.hit,y=pl.c.y;let t=pl.side;if(t==='sm'&&y<1.5)t='fh';if(y>1.6)t='sm';else if(sh.k==='dink'||sh.k==='lob'||y<.55)t='l'+(t==='sm'?'fh':t);p.swing(t,Math.max(.08,pl.t-this.time),pl.c);this.snd('whoosh',.25)}
+  begin(p){const {pl,sh}=p.hit,y=pl.c.y;pl.cui=pl.b===0&&Math.abs(p.z)<KZ-.02;let t=pl.side;if(t==='sm'&&y<1.5)t='fh';if(y>1.6)t='sm';else if(sh.k==='dink'||sh.k==='lob'||y<.55)t='l'+(t==='sm'?'fh':t);p.swing(t,Math.max(.08,pl.t-this.time),pl.c);this.snd('whoosh',.25)}
 }

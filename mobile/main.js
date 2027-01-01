@@ -110,7 +110,7 @@ async function start(){
 }
 function endMatch(){M?.pl.forEach(p=>p.dispose());M=null;show(false);$('hud').hidden=true;wake?.release?.().catch?.(()=>{});wake=null;rel()}
 function pause(){if(!M||M.state==='over'||paused)return;paused=true;rel();const tg=(i,n,k)=>`<button class="tg" id="${i}">${n}<b>${S[k]?'Oui':'Non'}</b></button>`;
-  dialog(`<h2>Pause</h2><dl><dt>Drive</dt><dd>frappe tendue</dd><dt>Amorti</dt><dd>balle courte dans la cuisine</dd><dt>Lob</dt><dd>par-dessus l'adversaire</dd><dt>Smash</dt><dd>sur une balle haute</dd></dl>${tg('ta','Déplacement assisté','assist')}${tg('ts','Son','sound')}`,[['Reprendre',()=>{paused=false}],['Quitter le match',()=>{endMatch();home()},1]]);
+  dialog(`<h2>Pause</h2><dl><dt>Drive</dt><dd>frappe tendue</dd><dt>Amorti</dt><dd>balle courte dans la cuisine</dd><dt>Cuisine</dt><dd>zone près du filet : volée interdite</dd><dt>Lob</dt><dd>par-dessus l'adversaire</dd><dt>Smash</dt><dd>sur une balle haute</dd></dl>${tg('ta','Déplacement assisté','assist')}${tg('ts','Son','sound')}`,[['Reprendre',()=>{paused=false}],['Quitter le match',()=>{endMatch();home()},1]]);
   $('ta').onclick=e=>{S.assist=!S.assist;M.assist=S.assist;save();e.currentTarget.lastChild.textContent=S.assist?'Oui':'Non'};$('ts').onclick=e=>{S.sound=!S.sound;if(AC)AC.g.gain.value=S.sound?1:0;save();e.currentTarget.lastChild.textContent=S.sound?'Oui':'Non'}}
 $('bp').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();AC?.suspend?.()}else AC?.resume?.()});
 
