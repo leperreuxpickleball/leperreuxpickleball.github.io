@@ -47,7 +47,7 @@ export class Match{
     let x=tx;if(p.human&&this._sx){x=-p.lane*clamp(1.5-p.lane*this._sx*1.1,.45,2.7)}this._sx=0;
     // jauge : en bas la balle va dans le filet, tout en haut elle sort
     const so=p.human?this.sort:'';this.sort='';let v=launch(c,x,-p.s*(so==='long'?HL+rr(.45,1.1):depth),lerp(1.25,.98,q),.16);if(so==='filet'){const t=.62;v=new V((x-c.x)*.45/t,(rr(.3,.55)-c.y)/t+.5*G*t,-c.z/t)}
-    this.fire(c,v,p,'serve');this.snd('hit_mid');
+    this.fire(c,v,p,'serve');this.snd('hit_mid');if(p.human&&this.vert)this.ui.msg('Service parfait !','');this.vert=false;
   }
   // Meilleur point de contact pour un joueur
   plan(p,min){
@@ -115,7 +115,9 @@ export class Match{
   release(){if(this.state==='serve'&&this.gauge&&!this.gauge.done){this.gauge.done=true;this._sx=Math.abs(this.input.x)>.3?this.input.x:0;this.startServe(this.server(),this.gaugeQ());this.ui.serve(null)}}
   // la jauge accélère en montant : .65 = vitesse de départ (1 = vitesse constante)
   gaugeV(){let u=(this.gauge.t/.9545)%2;if(u>1)u=2-u;return .65*u+.35*u*u}
-  gaugeQ(){const v=this.gaugeV();this.sort=v<.36?'filet':v>.91?'long':'';return clamp(1-Math.abs(v-.69)/.55)}
+  // demi-hauteur de la zone verte : .11 quand le curseur est loin, .07 quand il est dessus
+  gaugeH(){return .07+.04*Math.min(1,Math.abs((this.gauge?this.gaugeV():0)-.69)/.35)}
+  gaugeQ(){const v=this.gaugeV();this.sort=v<.36?'filet':v>.91?'long':'';const e=Math.abs(v-.69);this.vert=e<=this.gaugeH();return this.vert?1:clamp(.72-(e-.07)*1.5,.25,.72)}
   startServe(p,q){const s=p.s,c=new V(p.x+s*.36,.78,p.z-s*.42);p.swing('sv',.5,c);this.srv={t:this.time+.5,q,p};this.toss=this.hand(p)}
   // La balle va-t-elle passer là où se trouve le joueur ? Renvoie la vitesse de côté pour la laisser passer
   ecart(p){const a=this.path;if(!a||this.last===p||this.state!=='rally'&&this.state!=='point')return 0;if(p.hit)return 0;

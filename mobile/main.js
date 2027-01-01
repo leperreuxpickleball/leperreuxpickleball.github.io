@@ -154,7 +154,7 @@ function tick(dt){
   if(RP&&M&&!paused){RP.t+=dt*.42;const r=M.rec;while(RP.i<r.length-1&&r[RP.i].t<RP.t)RP.i++;M.show(RP.i);if(RP.i>=r.length-1){finRP();M.stT=Math.max(M.stT,M.done?2.2:2)}}
   else if(M&&M.replay&&M.state==='point'&&M.stT>.95&&M.rec.length>40&&!paused){M.replay=false;const r=M.rec;RP={t:Math.max(r[0].t,M.vif.t-.95),i:0};while(r[RP.i].t<RP.t)RP.i++;$('rep').hidden=false;$('hud').classList.add('rp')}
   if(M&&!paused&&M.state!=='over'){if(RP){}else if(M.intro>0){M.intro-=dt;if(M.intro<=0){M.hold=false;M.stT=0}for(const p of M.pl)p.update(dt);M.ball.copy(M.hand(M.server()))}else{pad();M.update(dt)}
-    if(!M)return;if(M.gauge)$('sv').querySelector('i').style.bottom=M.gaugeV()*96+'%';
+    if(!M)return;{const g=$('sv').firstElementChild;if(M.gauge)g.firstElementChild.style.bottom=`calc(${M.gaugeV()*100}% - 3px)`;g.style.setProperty('--h',M.gaugeH()*100+'%')}
     const b=M.ball;ballM.position.copy(b);ballM.rotation.x+=dt*9;ballM.rotation.y+=dt*4;ballS.position.set(b.x,.013,b.z);ballS.scale.setScalar(1+b.y*.18);ballS.material.opacity=.5/(1+b.y*.5);
     const H=trail.h;H.unshift(b.clone());H.length=Math.min(H.length,18);const fast=M.live&&M.incoming>10||M.live&&M.hits>1;for(let i=0;i<9;i++){const q=H[i*2];mo.position.copy(q||b);mo.scale.setScalar(fast&&q?1-i*.1:0);mo.updateMatrix();trail.setMatrixAt(i,mo.matrix)}trail.instanceMatrix.needsUpdate=true;
     const me=M.me;ring.position.x=me.x;ring.position.z=me.z;ring.visible=!RP;const c=M.shot?clamp((M.time-M.shot.t)/.75):0;if(Math.abs((ring.c||0)-c)>.03){ring.c=c;ring.ch.geometry.dispose();ring.ch.geometry=new T.RingGeometry(.52,.64,40,1,Math.PI/2,Math.max(.01,c*Math.PI*2))}ring.ch.visible=c>0;
