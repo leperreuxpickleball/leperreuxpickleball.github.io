@@ -47,24 +47,24 @@ export const CAST=[P(0,'f','Camille','Duval','Pose la balle où elle veut.','#2a
   P(11,'m','Youssef','Amrani','Solide partout, faible nulle part.','#d06a14','tank','short',750),P(13,'m','Jack','Turner','Les mains les plus rapides au filet.','#1f8f4a','polo','short',750),P(10,'m','Minh','Pham','Déplacements éclair.','#d9b21f','tee','short',1000),P(12,'m','Mateo','Vargas','Lift énorme, zéro peur.','#c8264a','tee','short',1000),P(9,'m','Tyler','Banks',"Tape d'abord, réfléchit ensuite.",'#ff6f3a','tank','short',1250),P(15,'m','Kenta','Mori','Ne rate presque rien.','#33415e','tee','short',1500)];
 
 // Nom vendu à une marque : changer t et ajouter marque:{n:'Nom',url:'https://…'} (affiche « Tournoi présenté par » et le nom sur les panneaux)
-// Étapes du circuit. id = numéro des panneaux ; p = drapeau (d/drap_xx.png) ; pays = nom du pays ; need = id du tournoi à gagner avant ; lvl = difficulté de départ
+// Étapes du circuit. id = numéro des panneaux ; p = drapeau (d/drap_xx.png) ; pays = nom du pays ; libre:1 = ouvert d'office, les autres se débloquent avec PRIX.ville pièces ; lvl = difficulté de départ
 export const CITIES=[
-  {id:0,n:'Paris',p:'fr',pays:'France',t:'Open de Paris',d:'Au pied de la grande tour, public connaisseur.',lvl:.18,out:'#9c3b33',court:'#2c56a8',kit:'#20407f',seat:'#2b6fd0',led:'#16244e'},
-  // Tournoi spécial, sans ville et ouvert d'office : glow = le stade de nuit en lumière noire (glow.js)
+  {id:0,n:'Paris',p:'fr',pays:'France',t:'Open de Paris',d:'Au pied de la grande tour, public connaisseur.',lvl:.18,libre:1,out:'#9c3b33',court:'#2c56a8',kit:'#20407f',seat:'#2b6fd0',led:'#16244e'},
+  // Tournoi spécial, sans ville : glow = le stade de nuit en lumière noire (glow.js)
   {id:16,n:'GLOW',t:'Tournoi GLOW',d:'La nuit, en lumière noire : lignes, balle et tenues fluo.',lvl:.3,glow:1,out:'#0d0728',court:'#140a38',kit:'#1c0e4c',seat:'#3a22a0',led:'#0b0524'},
-  {id:2,n:'Miami',p:'us',pays:'États-Unis',t:'Miami Sunset Slam',d:'Néons, océan et coucher de soleil rose.',need:0,lvl:.36,out:'#5a1f78',court:'#e0558e',kit:'#b0307a',seat:'#e0558e',led:'#3a1450'},
-  {id:3,n:'Da Nang',p:'vn',pays:'Vietnam',t:'Da Nang Dragon Cup',d:'Entre la plage et le pont du dragon.',need:2,lvl:0.40,out:'#1f8f88',court:'#b5382f',kit:'#8a221f',seat:'#2aa79f',led:'#14343a'},
-  {id:6,n:'New York',p:'us',pays:'États-Unis',t:'New York Skyline Major',d:'Le soir, sous les projecteurs, au pied des tours.',need:3,lvl:0.45,out:'#2b3140',court:'#2f62b5',kit:'#1e3f7c',seat:'#3b6fd0',led:'#1c202a',night:1},
-  {id:10,n:'Dubaï',p:'ae',pays:'Émirats arabes unis',t:'Dubaï Golden Cup',d:'Au pied de la tour géante, entre désert et gratte-ciel.',need:6,lvl:0.49,out:'#b98a4e',court:'#1f8a8f',kit:'#14646b',seat:'#d0a04f',led:'#4a3414'},
-  {id:11,n:'Tokyo',p:'jp',pays:'Japon',t:'Tokyo Sakura Open',d:'Sous les cerisiers, face au mont enneigé.',need:10,lvl:0.54,out:'#39415f',court:'#d8607f',kit:'#a93a5c',seat:'#e58aa5',led:'#2a2f4a'},
-  {id:12,n:'Rio',p:'br',pays:'Brésil',t:'Rio Beach Masters',d:'La plage, les pains de sucre et la samba.',need:11,lvl:0.58,out:'#1f8a4c',court:'#2469c8',kit:'#e0a81c',seat:'#f2c230',led:'#0f4a2a'},
-  {id:13,n:'Rome',p:'it',pays:'Italie',t:'Roma Arena Cup',d:'Un tournoi de gladiateurs, à l’ombre des arcades.',need:12,lvl:0.63,out:'#a8563a',court:'#3f7f58',kit:'#2c5f42',seat:'#c9734f',led:'#4a2018'},
-  {id:14,n:'Londres',p:'gb',pays:'Royaume-Uni',t:'London Grand Open',d:'La tour de l’horloge, la grande roue et un public royal.',need:13,lvl:0.68,out:'#24406b',court:'#3c8a55',kit:'#b3202f',seat:'#b3202f',led:'#16264a'},
-  {id:15,n:'Melbourne',p:'au',pays:'Australie',t:'Melbourne World Finals',d:'La grande finale du circuit, au bord de la plage.',need:14,lvl:0.72,out:'#2a6fb5',court:'#1b4f92',kit:'#123a72',seat:'#3f9ae0',led:'#0f2c55'}];
+  {id:2,n:'Miami',p:'us',pays:'États-Unis',t:'Miami Sunset Slam',d:'Néons, océan et coucher de soleil rose.',lvl:.36,out:'#5a1f78',court:'#e0558e',kit:'#b0307a',seat:'#e0558e',led:'#3a1450'},
+  {id:3,n:'Da Nang',p:'vn',pays:'Vietnam',t:'Da Nang Dragon Cup',d:'Entre la plage et le pont du dragon.',lvl:0.40,out:'#1f8f88',court:'#b5382f',kit:'#8a221f',seat:'#2aa79f',led:'#14343a'},
+  {id:6,n:'New York',p:'us',pays:'États-Unis',t:'New York Skyline Major',d:'Le soir, sous les projecteurs, au pied des tours.',lvl:0.45,out:'#2b3140',court:'#2f62b5',kit:'#1e3f7c',seat:'#3b6fd0',led:'#1c202a',night:1},
+  {id:10,n:'Dubaï',p:'ae',pays:'Émirats arabes unis',t:'Dubaï Golden Cup',d:'Au pied de la tour géante, entre désert et gratte-ciel.',lvl:0.49,out:'#b98a4e',court:'#1f8a8f',kit:'#14646b',seat:'#d0a04f',led:'#4a3414'},
+  {id:11,n:'Tokyo',p:'jp',pays:'Japon',t:'Tokyo Sakura Open',d:'Sous les cerisiers, face au mont enneigé.',lvl:0.54,out:'#39415f',court:'#d8607f',kit:'#a93a5c',seat:'#e58aa5',led:'#2a2f4a'},
+  {id:12,n:'Rio',p:'br',pays:'Brésil',t:'Rio Beach Masters',d:'La plage, les pains de sucre et la samba.',lvl:0.58,out:'#1f8a4c',court:'#2469c8',kit:'#e0a81c',seat:'#f2c230',led:'#0f4a2a'},
+  {id:13,n:'Rome',p:'it',pays:'Italie',t:'Roma Arena Cup',d:'Un tournoi de gladiateurs, à l’ombre des arcades.',lvl:0.63,out:'#a8563a',court:'#3f7f58',kit:'#2c5f42',seat:'#c9734f',led:'#4a2018'},
+  {id:14,n:'Londres',p:'gb',pays:'Royaume-Uni',t:'London Grand Open',d:'La tour de l’horloge, la grande roue et un public royal.',lvl:0.68,out:'#24406b',court:'#3c8a55',kit:'#b3202f',seat:'#b3202f',led:'#16264a'},
+  {id:15,n:'Melbourne',p:'au',pays:'Australie',t:'Melbourne World Finals',d:'La grande finale du circuit, au bord de la plage.',lvl:0.72,out:'#2a6fb5',court:'#1b4f92',kit:'#123a72',seat:'#3f9ae0',led:'#0f2c55'}];
 // Lieu de l'entraînement : n'apparaît pas dans le circuit (décor dans salle.js)
 export const CENTRE={id:17,n:'',t:"Centre d'entraînement",lvl:0,salle:1,out:'#24432f',court:'#2b3a68',kit:'#36488a',seat:'#2b3a68',led:'#17130f'};
-// Trois catégories par tournoi
-export const CATS=[{n:'Open',add:0,mul:1},{n:'Pro',add:.18,mul:1.8},{n:'Élite',add:.34,mul:3}];
+// Trois catégories par tournoi. prix = pièces versées à chaque tournoi gagné, autant de fois qu'on le gagne
+export const CATS=[{n:'Open',add:0,mul:1,prix:250},{n:'Pro',add:.18,mul:1.8,prix:500},{n:'Élite',add:.34,mul:3,prix:1000}];
 
 // Case à côté du score, pendant les matchs. Mettre le logo dans d/ et indiquer img:'d/logo.png' (fond blanc ou transparent, idéal 3 x 2).
 // Pour un logo propre à une ville : ajouter logo:'d/…' dans marque, sur sa ligne dans CITIES. Case masquée si img et vide sont vides.
