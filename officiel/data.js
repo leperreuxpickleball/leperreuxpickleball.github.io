@@ -43,7 +43,9 @@ export const LENS=[['Fumées','#10131a','#14171e'],['Bleu miroir','#1f6fe0','#f2
 // Joueurs : id du personnage, sexe, prénom, nom, phrase, couleur, [haut, bas]
 // Nationalité des champions : code du pays, comme dans pays.js
 const NAT={0:'fr',3:'ma',8:'fr',14:'us',2:'vn',4:'es',6:'us',5:'au',1:'us',7:'no',11:'ma',13:'gb',10:'vn',12:'mx',9:'ca',15:'jp'};
-const P=(id,sex,first,name,d,c,top,bot,price)=>({id,sex,first,name,d,c,top,bot,price,pays:NAT[id]});
+// Tous les personnages à débloquer sont au même prix ; sans prix dans la liste, le personnage est offert
+const PRIX_JOUEUR=1000;
+const P=(id,sex,first,name,d,c,top,bot,price)=>({id,sex,first,name,d,c,top,bot,price:price&&PRIX_JOUEUR,pays:NAT[id]});
 export const CAST=[P(0,'f','Camille','Duval','Pose la balle où elle veut.','#2a63d8','tank','skirt'),P(3,'f','Amina','El Fassi','Un coup droit qui claque.','#1f8a5b','tank','skirt'),P(8,'m','Hugo','Marchand','Un amorti sur mesure, au centimètre.','#1b2a4a','polo','short'),P(14,'m','Marcus','Hill','Remplit le court à lui seul.','#2d3b4e','tank','short'),
   P(2,'f','Linh','Tran','Tout revient. Absolument tout.','#c8202c','tee','short',750),P(4,'f','Lucía','Romero','Ses effets tournent la tête.','#6f5ae0','tank','skirt',750),P(6,'f','Naomi','Brooks','Plus le score est serré, mieux elle joue.','#2aa4bf','tank','short',1000),P(5,'f','Ruby','Mackenzie','La plus grosse frappe du circuit féminin.','#2f9e44','tee','skirt',1000),P(1,'f','Savannah','Reed','Accélère sur tout ce qui dépasse le filet.','#e8609a','tank','skirt',1250),P(7,'f','Ingrid','Solberg','Le meilleur service du tableau.','#33415e','tank','skirt',1500),
   P(11,'m','Youssef','Amrani','Solide partout, faible nulle part.','#d06a14','tank','short',750),P(13,'m','Jack','Turner','Les mains les plus rapides au filet.','#1f8f4a','polo','short',750),P(10,'m','Minh','Pham','Déplacements éclair.','#d9b21f','tee','short',1000),P(12,'m','Mateo','Vargas','Lift énorme, zéro peur.','#c8264a','tee','short',1000),P(9,'m','Tyler','Banks',"Tape d'abord, réfléchit ensuite.",'#ff6f3a','tank','short',1250),P(15,'m','Kenta','Mori','Ne rate presque rien.','#33415e','tee','short',1500)];
