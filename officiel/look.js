@@ -12,7 +12,7 @@ export const CURS={
   traits:[['fl','Visage','Fin','Large'],['fj','Joues','Creuses','Rondes'],['fm','Mâchoire','Fine','Carrée'],['fc','Menton','Court','Long'],['nl','Nez, largeur','Fin','Large'],['nh','Nez, longueur','Court','Long'],['bl','Bouche','Petite','Grande'],['bv','Lèvres','Fines','Pulpeuses']],
   corps:[['ct','Taille','Petite','Grande'],['cc','Silhouette','Mince','Forte'],['cm','Muscles','Légers','Puissants']]};
 export const FACES={f:[0,1,2,3,4,5,6,7],m:[8,9,10,11,12,13,14,15]};
-export const LOOK0={f:{first:'Alice',hair:0,face:2,skin:2,hc:3,ec:4,bd:0},m:{first:'Léo',hair:8,face:13,skin:3,hc:1,ec:5,bd:0}};
+export const LOOK0={f:{pays:'fr',gauche:false,first:'Alice',hair:0,face:2,skin:2,hc:3,ec:4,bd:0},m:{pays:'fr',gauche:false,first:'Léo',hair:8,face:13,skin:3,hc:1,ec:5,bd:0}};
 export const taille=l=>1+.06*(l.ct||0);
 // teinte moyenne de la peau (r,v,b) et clarté moyenne des cheveux de chaque modèle
 const MO=[[216,151,118,29],[209,143,112,111],[207,147,111,20],[220,145,99,27],[214,150,111,31],[197,126,97,27],[214,150,100,20],[210,135,104,83],[202,145,116,30],[218,157,126,145],[210,152,118,37],[221,154,126,29],[215,151,118,44],[243,164,131,68],[125,80,57,19],[228,157,103,17]];

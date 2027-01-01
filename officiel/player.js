@@ -32,7 +32,8 @@ let A;export async function loadAnim(){if(!A){A=await bin('d/anim.json');A.d=new
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const ctex=(c,flip=false)=>{const t=new T.CanvasTexture(c);t.flipY=flip;t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.anisotropy=4;return t};
 // u = -0,5..0,5 autour du corps (0 = devant) ; v = 0..1 du bas vers le haut
-export function topTex(kind,k,name,crest){
+// gaucher = joueur vu dans un miroir : on retourne le tissu pour que le prénom et le logo restent lisibles
+export function topTex(kind,k,name,crest,gauche){
   const c=canvas(1024,512),x=c.getContext('2d'),X=u=>(u+.5)*1024;
   x.fillStyle=k.a;x.fillRect(0,0,1024,512);
   if(kind==='tee'){ // bande large et vague
@@ -47,6 +48,7 @@ export function topTex(kind,k,name,crest){
   x.save();x.lineWidth=8;x.strokeStyle=k.a;for(const q of[0,1024]){x.save();x.translate(q,172);x.scale(Math.min(1.5,300/x.measureText(name.toUpperCase()).width),.8);x.strokeText(name.toUpperCase(),0,0);x.fillText(name.toUpperCase(),0,0);x.restore()}x.restore();
   if(crest)for(const q of[0,1024])x.drawImage(crest,q-82,190,164,112);
   if(crest)x.drawImage(crest,X(.075)-34,112,68,48);
+  if(gauche){const m=canvas(1024,512),y=m.getContext('2d');y.translate(1024,0);y.scale(-1,1);y.drawImage(c,0,0);return ctex(m,true)}
   return ctex(c,true);
 }
 export function botTex(style,k){
@@ -140,7 +142,7 @@ export class Player{
   // Physique personnalisé
   async couleurs(l){const n=this.cn=(this.cn||0)+1,q=await peindre(l,this.cv);if(n===this.cn&&this.sk){for(const k of['head','hair'])this.mats[k].map.needsUpdate=true;this.teint(q)}}
   teint(q){const t=this.tint;this.mats.skin.color.setRGB(2*t[0]*q[0],2*t[1]*q[1],2*t[2]*q[2])}
-  forme(l,q){this.ech=taille(l);this.root.scale.setScalar(this.ech);for(const [g,k] of this.geos)sculpter(g,l,this.rep,k);if(q)this.teint(q)}
+  forme(l,q){this.ech=taille(l);this.root.scale.set(this.ech*this.sens,this.ech,this.ech);for(const [g,k] of this.geos)sculpter(g,l,this.rep,k);if(q)this.teint(q)}
   build(B,C0,t,pb,crest){
     const o=this.o,root=this.root=new T.Group(),bones=Array.from({length:NB},()=>new T.Bone()),sk=this.sk=new T.Skeleton(bones,bones.map(()=>new T.Matrix4()));
     this.M=Array.from({length:NB},()=>new T.Matrix4());
@@ -148,7 +150,7 @@ export class Player{
     const S=T.MeshStandardMaterial,k=o.kit,tint=m=>{m.color.setScalar(2);return m},flat=(c)=>new S({color:c,roughness:.8}),dbl=c=>new S({color:c,roughness:.8,side:T.DoubleSide});
     const mats={skin:tint(new S({map:t.s,roughness:.62,vertexColors:true})),head:tint(new S({map:t.h,roughness:.6,vertexColors:true})),
       hair:new S({map:t.hr,roughness:.75,alphaTest:.42,side:T.DoubleSide}),shoe:new S({map:t.sh,roughness:.7}),
-      top:new S({map:topTex(o.top,k,o.name,crest),roughness:.85,side:T.DoubleSide}),bot:new S({map:botTex(o.bot[1],k),roughness:.85,side:T.DoubleSide}),
+      top:new S({map:topTex(o.top,k,o.name,crest,o.gauche),roughness:.85,side:T.DoubleSide}),bot:new S({map:botTex(o.bot[1],k),roughness:.85,side:T.DoubleSide}),
       sock:flat(k.s),wrist:flat(k.s),under:flat(k.d),cap:dbl(k.a),visor:dbl(k.b),band:flat(k.c),lens:new S({color:'#10131a',roughness:.15,metalness:.4})};
     mats.skinS=mats.skin;mats.hair.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(vNormal);')};mats.top.map.offset.x=.5;mats.bot.map.offset.x=.5;
     if(t.nt){mats.top.normalMap=t.nt;t.nt.channel=1}if(t.nb&&o.bot[0]==='short'){mats.bot.normalMap=t.nb;t.nb.channel=1}
@@ -160,13 +162,13 @@ export class Player{
       if(m.top){const q=gm.attributes.position.array,w=gm.attributes.normal.array;for(let i=0;i<m.nv;i++)for(let a=0;a<3;a++)q[i*3+a]+=w[i*4+a]/127*.005}
       const M=new T.SkinnedMesh(gm,mats[m.top?'top':m.bot?'bot':n]);M.bindMode=T.DetachedBindMode;M.bind(sk,new T.Matrix4());gm.computeBoundingSphere();M.boundingSphere=gm.boundingSphere;M.frustumCulled=false;M.castShadow=n!=='sock'&&n!=='wrist';root.add(M);if(o.look){if(n==='head')this.rep=reperes(gm);(this.geos??=[]).push([gm,n==='head'?'head':['hair','cap','visor','band','lens'].includes(n)?'haut':'corps'])}
     }
-    this.tint=B.meta.tint;this.ech=1;mats.skin.color.setRGB(2*B.meta.tint[0],2*B.meta.tint[1],2*B.meta.tint[2]);
+    this.tint=B.meta.tint;this.ech=1;this.sens=o.gauche?-1:1;root.scale.x=this.sens;mats.skin.color.setRGB(2*B.meta.tint[0],2*B.meta.tint[1],2*B.meta.tint[2]);
     const pd=this.paddle=new T.Group(),P=PADS[o.pad],g=new T.Group();g.scale.set(P.wide?1.13:1,1,P.mm/14.4);pd.add(g);
     const pm={face:new S({map:ctex(t.pa,false),roughness:.55}),edge:flat(P.c||'#15181f'),grip:flat('#20242c'),rest:flat('#20242c')};
     if(P.forme==='hybride'){const face=pm.face,bord=flat(P.bord),grip=flat(P.grip),M=new T.Mesh(hybride(P.mm),[face,bord]);g.scale.set(1,1,1);M.castShadow=true;g.add(M);
       const cy=(r1,r2,h,y,m)=>{const q=new T.Mesh(new T.CylinderGeometry(r1,r2,h,8),m);q.position.y=y;q.scale.z=.82;q.castShadow=true;g.add(q)};cy(.0165,.0165,.165,.045,grip);cy(.021,.0185,.022,.133,bord);cy(.019,.0195,.014,-.043,bord)}
     else for(const m of pb.meta.parts){const M=new T.Mesh(geo(pb,m,false),pm[m.name]);M.castShadow=true;g.add(M)}
-    root.add(pd);
+    root.add(pd);pd.scale.x=this.sens;
     // état
     this.x=0;this.z=0;this.y=0;this.vx=0;this.vz=0;this.yaw=0;this.t=Math.random()*5;this.runT=0;this.run=0;this.sw=null;this.emo=null;this.ew=0;this.cr=0;
     this.G=Array.from({length:NB},()=>new Q4());this.P=Array.from({length:NB},()=>new V3());this.Eq=Array.from({length:NB},()=>new Q4());this.Er=new V3();this.look=0;
@@ -193,11 +195,11 @@ export class Player{
   emote(n,loop=false){this.emo=n?{n,t:0,loop}:null}
   // type: fh bh sm lfh lbh sv ; lead : secondes avant la frappe ; c : point de contact monde
   swing(type,lead,c){this.sw={type,t:-lead,lead,c:c.clone(),done:false}}
-  local(w,o){o.set(w.x-this.x,w.y-this.y,w.z-this.z);const s=Math.sin(-this.yaw),c=Math.cos(-this.yaw),x=o.x*c+o.z*s,z=-o.x*s+o.z*c;o.x=x;o.z=z;return o.divideScalar(this.ech)}
+  local(w,o){o.set(w.x-this.x,w.y-this.y,w.z-this.z);const s=Math.sin(-this.yaw),c=Math.cos(-this.yaw),x=o.x*c+o.z*s,z=-o.x*s+o.z*c;o.x=x*this.sens;o.z=z;return o.divideScalar(this.ech)}
   update(dt){
     this.t+=dt;const G=this.G,P=this.P,J=this.J,r=this.r,sp=Math.hypot(this.vx,this.vz);
     // vitesse locale
-    const s=Math.sin(-this.yaw),c=Math.cos(-this.yaw),lx=this.vx*c+this.vz*s,lz=-this.vx*s+this.vz*c;
+    const s=Math.sin(-this.yaw),c=Math.cos(-this.yaw),lx=(this.vx*c+this.vz*s)*this.sens,lz=-this.vx*s+this.vz*c;
     this.run+=(clamp(sp/2.2)-this.run)*Math.min(1,dt*10);const run=this.run;
     let ly=sp>.2?Math.atan2(lx,lz):0,dir=1;if(Math.abs(ly)>1.9){ly-=Math.sign(ly)*Math.PI;dir=-1}
     ly=clamp(ly,-1.25,1.25);this.ly=(this.ly||0)+(ly-(this.ly||0))*Math.min(1,dt*9);
@@ -224,7 +226,7 @@ export class Player{
       _q.identity();
       if(LEG.has(b))G[b].slerp(_q,1-run).premultiply(lq).premultiply(hipQ);
       else if(b===1)G[b].slerp(_q,1-run*.5).premultiply(lq2).premultiply(twQ);
-      else if(b===3||b===4)G[b].slerp(_q,1-run*.25).premultiply(_q2.setFromAxisAngle(XA,b===4?-.02:.06)).premultiply(_q2.setFromAxisAngle(Y,this.look*(b===4?1:.6)));
+      else if(b===3||b===4)G[b].slerp(_q,1-run*.25).premultiply(_q2.setFromAxisAngle(XA,b===4?-.02:.06)).premultiply(_q2.setFromAxisAngle(Y,this.look*this.sens*(b===4?1:.6)));
       else G[b].slerp(_q,1-run*.5).premultiply(upQ).premultiply(twQ);
     }
     G[0].premultiply(_q2.setFromAxisAngle(XA,.12*cr));

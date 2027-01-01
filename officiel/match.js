@@ -42,7 +42,7 @@ export class Match{
       p.goal={x:p.s*x,z:p.s*z};if(first){p.x=p.goal.x;p.z=p.goal.z}}
     this.state='serve';this.stT=0;this.gauge=null;this.pret=false;this.shot=null;this.input.press=null;this.ui.score(this);this.ui.serve(S.human?'ready':null);
   }
-  hand(p){return new V(.1,0,.1).copy(p.P[8]).applyAxisAngle(new V(0,1,0),p.yaw).add(new V(p.x,p.y+.05,p.z))}
+  hand(p){const h=new V().copy(p.P[8]);h.x*=p.sens||1;return h.applyAxisAngle(new V(0,1,0),p.yaw).add(new V(p.x,p.y+.05,p.z))}
   at(t,o){const a=this.path,f=clamp((t-a.t0)/H,0,a.n-1.001),i=Math.floor(f),k=f-i,P=a.P,q=i*4,r=q+4;o.set(lerp(P[q],P[r],k),lerp(P[q+1],P[r+1],k),lerp(P[q+2],P[r+2],k));return P[q+3]}
   fire(from,v,p,type){this.path=path(from,v);this.path.t0=this.time;this.last=p;this.hitT=this.time;this.etoile=false;this.type=type;this.hits++;this.nb=0;this.live=true;this.netSnd=this.path.net;
     for(const q of this.pl){q.plan=null;q.goal=null;q.rt=this.time+(q.human?0:lerp(.5,.2,q.lvl)*(type==='serve'?.5:1)+(q.slowed>this.time?.28:0))}this.shot=null;this.assign()}
@@ -58,7 +58,7 @@ export class Match{
     const a=this.path,s=p.s,vol=this.hits>=3;let best=null;const spd=p.spd,dedans=p.z*s<KZ+.02&&!(p.human&&(this.manuel()||this.shot?.k==='smash'||!this.assist)),libre=p.human&&!this.assist;
     for(let i=Math.max(0,Math.ceil((min-a.t0)/H));i<a.n;i+=4){const q=i*4,b=a.P[q+3];if(b>1)break;if(b===0&&!vol)continue;const x=a.P[q],y=a.P[q+1],z=a.P[q+2],d=z*s;
       if(d<.14||y<.1||y>2.55)continue;const t=a.t0+i*H;
-      const over=y>1.6,f=(px)=>Math.abs(px-p.x);let sx,side='fh';if(over)sx=x-s*.22;else{const A=x-s*.66,B=x+s*.56;if(f(A)<=f(B)+.25)sx=A;else{sx=B;side='bh'}}
+      const over=y>1.6,f=(px)=>Math.abs(px-p.x);let sx,side='fh';const m=s*(p.sens||1);if(over)sx=x-m*.22;else{const A=x-m*.66,B=x+m*.56;if(f(A)<=f(B)+.25)sx=A;else{sx=B;side='bh'}}
       let sz=s*(d+(over?.34:.44));if(b===0&&sz*s<KZ+.1){if(d<KZ-.42)continue;sz=s*(KZ+.1)}if(sz*s<.35)sz=s*.35;
       const dist=Math.max(0,Math.hypot(sx-p.x,sz-p.z)-.12),slack=t-this.time-dist/spd-.1;
       let c=(t-this.time)*.28+Math.abs(y-.95)*.45+(slack<0?2-slack*6:0);if(y>1.55&&y<2.35)c-=b===0?.45:.2;if(b===0&&y<.65)c+=.45;if(b===0&&dedans)c+=3;if(b===1&&y<.3)c+=.5;
@@ -135,7 +135,7 @@ export class Match{
     if(!this.gauge&&Math.abs(I.x)>.18)g.x=d*clamp((S.x+I.x*.32)*d,.24,2.8);
     if(r?.goal)r.goal.x=r.s*r.lane*(1.5+(g.x*d-(this.dbl?1.5:.8))*.3);
     if(this.pret&&!this.gauge&&this.stT>.35&&S.z*S.s>HL+.25&&S.x*d>.12&&S.x*d<2.92){this.pret=false;this.gauge={t:0};this.ui.serve('run')}}
-  startServe(p,q){const s=p.s,c=new V(p.x+s*.36,.78,p.z-s*.42);p.swing('sv',.5,c);this.srv={t:this.time+.5,q,p};this.toss=this.hand(p)}
+  startServe(p,q){const s=p.s,c=new V(p.x+s*.36*(p.sens||1),.78,p.z-s*.42);p.swing('sv',.5,c);this.srv={t:this.time+.5,q,p};this.toss=this.hand(p)}
   // La balle va-t-elle passer là où se trouve le joueur ? Renvoie la vitesse de côté pour la laisser passer
   ecart(p){const a=this.path;if(!a||this.last===p||this.state!=='rally'&&this.state!=='point')return 0;if(p.hit)return 0;
     const i0=Math.max(0,Math.ceil((this.time-a.t0)/H)),dir=Math.sign(a.P[i0*4+2]-p.z)||1;if(i0>=a.n)return 0;
