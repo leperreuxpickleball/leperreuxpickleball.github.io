@@ -34,9 +34,9 @@ export class Match{
   setup(first){
     this.lanes();this.rec=[];this.gros=null;this.hits=0;this.path=null;this.live=false;const S=this.server();this.receiver=this.teams[1-this.serveTeam].find(p=>p.lane===S.lane);
     for(const p of this.pl){p.plan=null;p.perdu=-1;p.volT=0;p.net=false;p.emote(null);let x=p.lane*1.5,z=6.95;
-      if(p===S){x=p.lane*(this.dbl?1.5:.8);z=HL+.42}else if(p.team!==this.serveTeam){if(p===this.receiver)z=7.25;else{z=KZ+.4;p.net=true}}
+      if(p===S){x=p.lane*(S.human?(this.dbl?1.5:.8):rr(.6,2.3));z=HL+.42}else if(p.team!==this.serveTeam){if(p===this.receiver)z=7.25;else{z=KZ+.4;p.net=true}}
       p.goal={x:p.s*x,z:p.s*z};if(first){p.x=p.goal.x;p.z=p.goal.z}}
-    this.state='serve';this.stT=0;this.gauge=null;this.shot=null;this.input.press=null;this.ui.score(this);this.ui.serve(S.human?'ready':null);
+    this.state='serve';this.stT=0;this.gauge=null;this.pret=false;this.shot=null;this.input.press=null;this.ui.score(this);this.ui.serve(S.human?'ready':null);
   }
   hand(p){return new V(.1,0,.1).copy(p.P[8]).applyAxisAngle(new V(0,1,0),p.yaw).add(new V(p.x,p.y+.05,p.z))}
   at(t,o){const a=this.path,f=clamp((t-a.t0)/H,0,a.n-1.001),i=Math.floor(f),k=f-i,P=a.P,q=i*4,r=q+4;o.set(lerp(P[q],P[r],k),lerp(P[q+1],P[r+1],k),lerp(P[q+2],P[r+2],k));return P[q+3]}
@@ -111,13 +111,18 @@ export class Match{
     this.snd(team===0?(this.hits>8||this.done?'cheer3':'cheer1'):this.hits>8?'cheer2':'ooh');this.stad.cheer(team===0?1:.55);
     this.ui.msg(why,this.done?'':info||(team===0?'Point pour vous':'Point adverse'),team===0?'good':'bad');this.ui.score(this);this.ui.rally(0);
   }
-  press(k){if(this.state==='serve'){if(this.gauge){if(this.gauge.t>.15)this.release()}else if(this.server().human&&this.stT>.35){this.gauge={t:0};this.ui.serve('run')}return}if(this.state==='rally'){if(!this.shot||this.shot.k!==k)this.shot={k,t:this.time,neuf:true};}}
+  press(k){if(this.state==='serve'){if(this.gauge){if(this.gauge.t>.15)this.release()}else if(this.server().human)this.pret=true;return}if(this.state==='rally'){if(!this.shot||this.shot.k!==k)this.shot={k,t:this.time,neuf:true};}}
   release(){if(this.state==='serve'&&this.gauge&&!this.gauge.done){this.gauge.done=true;this._sx=Math.abs(this.input.x)>.3?this.input.x:0;this.startServe(this.server(),this.gaugeQ());this.ui.serve(null)}}
   // la jauge accélère en montant : .65 = vitesse de départ (1 = vitesse constante)
   gaugeV(){let u=(this.gauge.t/.9545)%2;if(u>1)u=2-u;return .65*u+.35*u*u}
   // demi-hauteur de la zone verte : .11 quand le curseur est loin, .07 quand il est dessus
   gaugeH(){return .07+.04*Math.min(1,Math.abs((this.gauge?this.gaugeV():0)-.69)/.35)}
   gaugeQ(){const v=this.gaugeV();this.sort=v<.36?'filet':v>.91?'long':'';const e=Math.abs(v-.69);this.vert=e<=this.gaugeH();return this.vert?1:clamp(.72-(e-.07)*1.5,.25,.72)}
+  // Placement au service : derrière la ligne de fond, entre la marque centrale et la ligne de côté (les deux pieds dans la zone)
+  placer(S){const I=this.input,g=S.goal,d=S.s*S.lane;if(!g)return;const r=this.receiver;
+    if(!this.gauge&&Math.abs(I.x)>.18)g.x=d*clamp((S.x+I.x*.32)*d,.24,2.8);
+    if(r?.goal)r.goal.x=r.s*r.lane*(1.5+(g.x*d-(this.dbl?1.5:.8))*.3);
+    if(this.pret&&!this.gauge&&this.stT>.35&&S.z*S.s>HL+.25&&S.x*d>.12&&S.x*d<2.92){this.pret=false;this.gauge={t:0};this.ui.serve('run')}}
   startServe(p,q){const s=p.s,c=new V(p.x+s*.36,.78,p.z-s*.42);p.swing('sv',.5,c);this.srv={t:this.time+.5,q,p};this.toss=this.hand(p)}
   // La balle va-t-elle passer là où se trouve le joueur ? Renvoie la vitesse de côté pour la laisser passer
   ecart(p){const a=this.path;if(!a||this.last===p||this.state!=='rally'&&this.state!=='point')return 0;if(p.hit)return 0;
@@ -132,8 +137,6 @@ export class Match{
       if(this.state==='rally'&&L.team!==p.team)this.point(L.team,'Balle au corps !');return true}
     return false}
   move(p,dt){const now=this.time;
-    // Service : tant que la jauge n'est pas lancée, le joueur se place derrière la ligne, du milieu au couloir de son côté (règle du tennis)
-    if(this.state==='serve'&&p.human&&!this.hold&&p===this.server()&&p.goal&&!this.srv){const g=p.s*p.lane,cote=x=>g*clamp(g*x,.22,HW-.15),x=this.input.x;if(!this.gauge&&Math.abs(x)>.18){p.goal.x=cote(p.x+x*.55);p.place=true}else if(p.place){p.goal.x=cote(p.x);p.place=false}}
     let gx=p.x,gz=p.z,sp=p.spd;const I=this.input,man=p.human&&Math.hypot(I.x,I.y)>.18&&this.state==='rally'&&!p.hit&&!(this.shot&&p.plan&&this.assist);let vx,vz;
     if(man){vx=I.x*sp;vz=I.y*sp}
     else{
@@ -143,7 +146,7 @@ export class Match{
       else if(now<p.rt&&!p.human){gx=p.x;gz=p.z}
       else if(p.plan&&(!p.human||this.assist)){gx=p.plan.x;gz=p.plan.z}
       else if(!p.human||this.assist){const bx=this.ball.x,s=p.s;if(this.dbl)gx=s*p.lane*1.45+bx*.22;else gx=bx*.28;gz=s*(p.net?KZ+.38:6.85);if(this.hits===1&&p.team===this.serveTeam)gz=s*7.05;sp*=.85}
-      const dx=gx-p.x,dz=gz-p.z,d=Math.hypot(dx,dz),v=Math.min(sp,d*(p.hit?14:7));vx=d>.02?dx/d*v:0;vz=d>.02?dz/d*v:0}
+      const dx=gx-p.x,dz=gz-p.z,d=Math.hypot(dx,dz),v=Math.min(sp,d*(p.hit?14:this.state==='serve'&&p.human&&p===this.server()?12:7));vx=d>.02?dx/d*v:0;vz=d>.02?dz/d*v:0}
     if(p.sw&&!p.hit&&p.sw.t<.2){vx*=.35;vz*=.35}
     const ev=this.ecart(p);if(ev)vx=ev>0?Math.max(vx,ev):Math.min(vx,ev);
     const a=Math.min(1,dt*(ev||p.hit?18:11));p.vx+=(vx-p.vx)*a;p.vz+=(vz-p.vz)*a;p.x=clamp(p.x+p.vx*dt,-6.2,6.2);p.z+=p.vz*dt;let q=clamp(p.z*p.s,.32,9.6);if(p.volT>now&&this.state==='rally'){q=Math.max(q,KZ+.03)}else if(p.hit&&!p.hit.pl.cui&&p.hit.pl.b===0&&q<KZ+.03)q=KZ+.03;p.z=q*p.s;
@@ -155,7 +158,7 @@ export class Match{
     this.time+=dt;this.stT+=dt;const now=this.time;
     if(this.state==='serve'){const S=this.server();
       if(this.srv){const k=clamp(1-(this.srv.t-now)/.5),c=S.sw?.c;if(c)this.ball.lerpVectors(this.hand(S),c,clamp((k-.35)/.65)**1.5);if(now>=this.srv.t){const s=this.srv;this.srv=null;this.state='rally';this.doServe(s.p,s.q)}}
-      else{this.ball.copy(this.hand(S));if(this.gauge)this.gauge.t+=dt;else if(!S.human&&this.stT>1.5&&!this.hold&&Math.hypot(S.goal.x-S.x,S.goal.z-S.z)<.25)this.startServe(S,rr(.45,.95))}
+      else{if(S.human)this.placer(S);this.ball.copy(this.hand(S));if(this.gauge)this.gauge.t+=dt;else if(!S.human&&this.stT>1.5&&!this.hold&&Math.hypot(S.goal.x-S.x,S.goal.z-S.z)<.25)this.startServe(S,rr(.45,.95))}
     }
     if(this.path&&this.state!=='serve'){const av=this._av||=new V();av.copy(this.ball);const b=this.at(now,this.ball);if(av.distanceToSquared(this.ball)<1)for(const p of this.pl)if((p.team!==this.last.team||this.state==='point')&&this.corps(p,av,this.ball))break;
       if(this.netSnd&&Math.abs(this.ball.z)<.25&&this.ball.y<1.1){this.netSnd=false;this.snd('net')}
