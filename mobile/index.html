@@ -31,7 +31,7 @@ h1,h2,.tt{font-family:Titre,Arial Narrow,sans-serif;font-weight:400;line-height:
 #title h1{background:#fff;color:var(--navy);font-size:clamp(24px,8vw,62px);white-space:nowrap;padding:10px 24px 8px;transform:skewX(-12deg)}#title h1 span,#title .s span{display:block;transform:skewX(12deg)}
 #title .s{font:400 clamp(20px,5.4vw,32px)/1 Titre;background:var(--red);color:#fff;padding:9px 22px;transform:skewX(-12deg);margin-bottom:20px}
 #title .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;min-height:56px}
-#load{width:min(70vw,320px);height:8px;background:#ffffff55;align-self:center}#load i{display:block;height:100%;width:0;background:#fff;transition:width .2s}
+#boff{background:var(--navy);color:#fff;font:400 20px/1.1 Titre;padding:15px 20px 13px;text-decoration:none;transform:skewX(-12deg);border:2px solid #fff}#load{width:min(70vw,320px);height:8px;background:#ffffff55;align-self:center}#load i{display:block;height:100%;width:0;background:#fff;transition:width .2s}
 @media (orientation:landscape) and (max-height:520px){#title{padding-bottom:calc(18px + var(--b));gap:8px}#title .s{margin-bottom:8px}#title h1{font-size:44px}#title .s{font-size:24px}}
 </style>
 <section id="title">
@@ -39,6 +39,7 @@ h1,h2,.tt{font-family:Titre,Arial Narrow,sans-serif;font-weight:400;line-height:
   <h1><span>PICKLEBALL WORLD TOUR</span></h1>
   <div class="s"><span>Tournoi de la Marne, Le Perreux</span></div>
   <div class="row"><div id="load" role="progressbar" aria-label="Chargement"><i></i></div><button class="go" id="bplay" hidden><span>Jouer</span></button><button class="go alt" id="bcont" hidden><span>Continuer</span></button></div>
+  <a id="boff" href="../jeu/" hidden>Télécharger la version officielle</a>
 </section>
 
 <style>
@@ -77,7 +78,7 @@ h1,h2,.tt{font-family:Titre,Arial Narrow,sans-serif;font-weight:400;line-height:
 <div id="sv" hidden><div class="g"><i></i></div><button id="bsv">Servir</button></div><div id="tip" hidden></div></section>
 
 <style>
-#dlg{position:fixed;inset:0;background:#0b2350d9;display:grid;place-items:center;padding:18px;overflow:auto}#dlg>div{background:var(--paper);width:min(100%,460px);padding:22px;display:flex;flex-direction:column;gap:13px;max-height:100%;overflow:auto;touch-action:pan-y}#dlg h2{font-size:34px}#dlg p{margin:0}#dlg .go{width:100%;text-align:center}#dlg .tg{display:flex;justify-content:space-between;align-items:center;min-height:48px;background:#fff;padding:0 14px;width:100%;text-align:left}#dlg .tg b{font:400 19px/1 Titre;color:var(--red)}#dlg dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0}#dlg dt{font:400 19px/1.25 Titre}#dlg dd{margin:0}.big{font:400 64px/1 Titre;color:var(--red)}
+#dlg{position:fixed;inset:0;background:#0b2350d9;display:grid;place-items:center;padding:18px;overflow:auto}#dlg>div{background:var(--paper);width:min(100%,460px);padding:22px;display:flex;flex-direction:column;gap:13px;max-height:100%;overflow:auto;touch-action:pan-y}#dlg h2{font-size:34px}#dlg p{margin:0}#dlg .go{width:100%;text-align:center;padding-inline:14px;font-size:22px}#dlg .tg{display:flex;justify-content:space-between;align-items:center;min-height:48px;background:#fff;padding:0 14px;width:100%;text-align:left}#dlg .tg b{font:400 19px/1 Titre;color:var(--red)}#dlg dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0}#dlg dt{font:400 19px/1.25 Titre}#dlg dd{margin:0}.big{font:400 64px/1 Titre;color:var(--red)}
 @media (orientation:landscape) and (max-height:520px){#dlg{padding:10px}#dlg>div{padding:14px 22px;gap:7px;width:min(100%,600px)}#dlg h2{font-size:26px}#dlg .big{font-size:42px}#dlg dl{grid-template-columns:auto 1fr auto 1fr}#dlg .tg{min-height:44px}#dlg .go{padding:10px;min-height:46px;font-size:21px}}
 </style>
 <section id="dlg" hidden><div id="db"></div></section>
