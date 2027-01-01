@@ -56,7 +56,8 @@ async function preview(list){const k=++pvTok,n=await Promise.all(list.map(p=>Pla
 function clearPv(){pvTok++;pv.forEach(p=>p.dispose());pv=[]}
 
 /* ---------- Écrans ---------- */
-let screen='title',step=0,M=null,paused=false,tipT=0;
+let screen='title',step=0,M=null,paused=false,tipT=0,RP=null;
+function finRP(){RP=null;$('rep').hidden=true;$('hud').classList.remove('rp')}
 const STEPS=()=>['mode','me',...(S.mode==='x'?['mate']:[]),'kit','pad','draw'];
 const btn=(on,html,f,c='')=>{const b=document.createElement('button');b.className='k '+c;b.setAttribute('aria-pressed',on);b.innerHTML=html;b.onclick=()=>{snd('nav',.6);f()};return b};
 const grid=(c,...k)=>{const d=document.createElement('div');d.className='cards '+c;d.append(...k);return d},lab=t=>{const d=document.createElement('div');d.className='lab';d.textContent=t;return d};
@@ -89,7 +90,7 @@ const ui={
   score(m){const n=m.teams.map(t=>t.map(p=>p.o.name).join(' / ')),s=$('sc');s.replaceChildren();for(const t of[0,1]){const a=document.createElement('div'),b=document.createElement('div'),c=document.createElement('div');a.className='d';if(m.serveTeam===t){const q=m.dbl?m.srvNum:1;for(let i=0;i<q;i++)a.append(document.createElement('i'))}b.textContent=n[t];c.className='n';c.textContent=m.score[t];s.append(a,b,c)}},
   msg(a,b,c=''){const m=$('msg');m.className='on '+c;m.children[0].textContent=a;m.children[1].textContent=b||'';msgT=c?1.9:1.05},
   rally(n){$('info').textContent=n>4?n+' frappes':''},
-  serve(s){$('sv').hidden=!s;$('btns').hidden=!!s;if(s==='ready'&&S.tips<4)tip('Maintenez Servir, relâchez quand le curseur est dans le vert.');if(!s&&M?.server().human&&S.tips<4&&M.stT>.3)tip('Touchez un coup avant que la balle arrive : plus tôt = plus fort. Le joystick choisit la direction.')},
+  serve(s){$('sv').hidden=!s;$('btns').hidden=!!s;if(s==='ready'&&S.tips<4)tip('Maintenez Servir, relâchez dans le vert. Rouge en haut : dehors. Blanc ou rouge en bas : filet.');if(!s&&M?.server().human&&S.tips<4&&M.stT>.3)tip('Touchez un coup avant que la balle arrive : plus tôt = plus fort. Le joystick choisit la direction.')},
   over(win,sc){snd(win?'fanfare':'back');const last=S.round===3,c=win&&last;let h;$('hud').hidden=true;
     if(win){if(!last){S.round++}else{S.round=0;S.run=false}save()}
     h=c?`<h2>Vainqueur du Tournoi de la Marne</h2><div class="big">${sc[0]} - ${sc[1]}</div><p>Vous avez gagné la finale au Perreux. Merci d'avoir joué à la démo de Pickleball World Tour.</p>`:win?`<h2>Match gagné</h2><div class="big">${sc[0]} - ${sc[1]}</div><p>Prochain tour : ${ROUNDS[S.round]==='Finale'?'la finale':ROUNDS[S.round]} contre ${advNames(S.round).join(' et ')}.</p>`:`<h2>Match perdu</h2><div class="big">${sc[0]} - ${sc[1]}</div><p>Vous restez en ${ROUNDS[S.round]==='Finale'?'finale':ROUNDS[S.round]} : rejouez ce match pour continuer.</p>`;
@@ -111,11 +112,11 @@ async function start(){
     try{wake=await navigator.wakeLock?.request('screen')}catch{}
   }catch(e){console.error(e);dialog('<h2>Chargement interrompu</h2><p>Vérifiez votre connexion, puis réessayez.</p>',[['Réessayer',start],['Retour',home,1]])}
 }
-function endMatch(){M?.pl.forEach(p=>p.dispose());M=null;show(false);$('hud').hidden=true;wake?.release?.().catch?.(()=>{});wake=null;rel()}
+function endMatch(){if(RP)finRP();M?.pl.forEach(p=>p.dispose());M=null;show(false);$('hud').hidden=true;wake?.release?.().catch?.(()=>{});wake=null;rel()}
 function pause(){if(!M||M.state==='over'||paused)return;paused=true;rel();const tg=(i,n,k)=>`<button class="tg" id="${i}">${n}<b>${S[k]?'Oui':'Non'}</b></button>`;
-  dialog(`<h2>Pause</h2><dl><dt>Drive</dt><dd>frappe tendue</dd><dt>Amorti</dt><dd>balle courte dans la cuisine</dd><dt>Cuisine</dt><dd>zone près du filet : volée interdite</dd><dt>Lob</dt><dd>par-dessus l'adversaire</dd><dt>Smash</dt><dd>sur une balle haute</dd></dl>${tg('ta','Déplacement assisté','assist')}${tg('ts','Son','sound')}`,[['Reprendre',()=>{paused=false}],['Quitter le match',()=>{endMatch();home()},1]]);
+  dialog(`<h2>Pause</h2><dl><dt>Service</dt><dd>relâchez dans le vert ou le jaune</dd><dt>Drive</dt><dd>frappe tendue</dd><dt>Amorti</dt><dd>balle courte dans la cuisine</dd><dt>Cuisine</dt><dd>zone près du filet : volée interdite</dd><dt>Lob</dt><dd>par-dessus l'adversaire</dd><dt>Smash</dt><dd>sur une balle haute</dd></dl>${tg('ta','Déplacement assisté','assist')}${tg('ts','Son','sound')}`,[['Reprendre',()=>{paused=false}],['Quitter le match',()=>{endMatch();home()},1]]);
   $('ta').onclick=e=>{S.assist=!S.assist;M.assist=S.assist;save();e.currentTarget.lastChild.textContent=S.assist?'Oui':'Non'};$('ts').onclick=e=>{S.sound=!S.sound;if(AC)AC.g.gain.value=S.sound?1:0;save();e.currentTarget.lastChild.textContent=S.sound?'Oui':'Non'}}
-$('bp').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();AC?.suspend?.()}else AC?.resume?.()});
+$('bp').onclick=pause;$('rep').addEventListener('pointerdown',()=>{if(RP)RP.t=1e9});document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();AC?.suspend?.()}else AC?.resume?.()});
 
 /* ---------- Commandes ---------- */
 const joy=$('joy'),kn=joy.firstElementChild;let jid=null,jx=0,jy=0;const inp=(x,y)=>{if(M){M.input.x=x;M.input.y=y}};
@@ -136,7 +137,12 @@ const cp=new T.Vector3(0,9,22),ct=new T.Vector3(0,1,0),tp=new T.Vector3(),tt=new
 function camera(dt){
   const w=innerWidth,h=innerHeight,a=w/h,port=a<1;let fov=36,k=Math.min(1,dt*4);cam.clearViewOffset();
   if(screen==='match'&&M){
-    if(M.intro>0){const u=1-M.intro/2.6,an=lerp(-.9,-.1,u);tp.set(Math.sin(an)*9,lerp(2.2,4,u),9+lerp(-1,4,u));tt.set(0,1,port?2:0);fov=port?56:38;k=1}
+    if(RP){const b=M.ball,h=M.vif.p,s=h.s,ph=h.root.position,p2=RP.t>M.vif.t+.16,ch=RP.p!==p2;RP.p=p2;
+      // plan 1 : de côté, au ras du sol, le panneau derrière le frappeur ; plan 2 : la caméra longe le panneau avec la balle
+      if(!p2){tp.set(Math.min(5.7,ph.x+(port?4.6:4.1)),port?.95:.85,ph.z-s*1.5);tt.set(ph.x-.4,port?1.12:1.08,ph.z-s*.1);fov=port?52:42}
+      else{const z=-s*clamp(-s*b.z,2,8.6);tp.set(5.6,1,z);tt.set(clamp(b.x,-3,2),.75,z+s*.3);fov=port?50:40}
+      k=ch?1:Math.min(1,dt*(p2?5:8));if(ch)cam.fov=fov}
+    else if(M.intro>0){const u=1-M.intro/2.6,an=lerp(-.9,-.1,u);tp.set(Math.sin(an)*9,lerp(2.2,4,u),9+lerp(-1,4,u));tt.set(0,1,port?2:0);fov=port?56:38;k=1}
     else if(M.state==='point'&&M.done&&M.stT>.8){const q=M.teams[M.won],s=q[0].s,x=q.reduce((a,p)=>a+p.x,0)/q.length,z=q.reduce((a,p)=>a+p.z,0)/q.length;tp.set(x+1.2,1.7,z-s*(q.length>1?(port?7.5:5):(port?5:3.8)));tt.set(x,1.05,z);fov=port?46:34;k=Math.min(1,dt*3)}
     else{const mx=M.me.x,bx=M.ball.x;if(port){fov=52;const d=clamp(.62/a,1,1.5);tp.set(mx*.22+bx*.05,7.1*d,14.3+(d-1)*9);tt.set(mx*.16,0,-.2)}else{fov=clamp(32+(1.9-a)*9,30,42);tp.set(mx*.26+bx*.06,5.9,16.6);tt.set(mx*.2,.1,-.6)}const q=Math.max(0,M.me.z-7.2);tp.z+=q*1.1;tt.z+=q*.8}
   }else if(screen==='setup'&&pv.length){const two=pv.length>1;fov=30;if(port){tp.set(0,1.5,3.2+(two?10:9.2));tt.set(0,.93,3.2);cam.setViewOffset(w,h,0,h*.255,w,h)}else{tp.set(0,1.3,3.2+(two?5.2:4.4));tt.set(0,.98,3.2);cam.setViewOffset(w,h,w*.27,0,w,h)}k=Math.min(1,dt*5)}
@@ -145,11 +151,13 @@ function camera(dt){
   cam.fov+=(fov-cam.fov)*k;cam.lookAt(ct);cam.updateProjectionMatrix()}
 function tick(dt){
   t+=dt;stad.update(dt,t);for(const p of pv)p.update(dt);
-  if(M&&!paused&&M.state!=='over'){if(M.intro>0){M.intro-=dt;if(M.intro<=0){M.hold=false;M.stT=0}for(const p of M.pl)p.update(dt);M.ball.copy(M.hand(M.server()))}else{pad();M.update(dt)}
+  if(RP&&M&&!paused){RP.t+=dt*.42;const r=M.rec;while(RP.i<r.length-1&&r[RP.i].t<RP.t)RP.i++;M.show(RP.i);if(RP.i>=r.length-1){finRP();M.stT=Math.max(M.stT,M.done?2.2:2)}}
+  else if(M&&M.replay&&M.state==='point'&&M.stT>.95&&M.rec.length>40&&!paused){M.replay=false;const r=M.rec;RP={t:Math.max(r[0].t,M.vif.t-.95),i:0};while(r[RP.i].t<RP.t)RP.i++;$('rep').hidden=false;$('hud').classList.add('rp')}
+  if(M&&!paused&&M.state!=='over'){if(RP){}else if(M.intro>0){M.intro-=dt;if(M.intro<=0){M.hold=false;M.stT=0}for(const p of M.pl)p.update(dt);M.ball.copy(M.hand(M.server()))}else{pad();M.update(dt)}
     if(!M)return;if(M.gauge)$('sv').querySelector('i').style.bottom=M.gaugeV()*96+'%';
     const b=M.ball;ballM.position.copy(b);ballM.rotation.x+=dt*9;ballM.rotation.y+=dt*4;ballS.position.set(b.x,.013,b.z);ballS.scale.setScalar(1+b.y*.18);ballS.material.opacity=.5/(1+b.y*.5);
     const H=trail.h;H.unshift(b.clone());H.length=Math.min(H.length,18);const fast=M.live&&M.incoming>10||M.live&&M.hits>1;for(let i=0;i<9;i++){const q=H[i*2];mo.position.copy(q||b);mo.scale.setScalar(fast&&q?1-i*.1:0);mo.updateMatrix();trail.setMatrixAt(i,mo.matrix)}trail.instanceMatrix.needsUpdate=true;
-    const me=M.me;ring.position.x=me.x;ring.position.z=me.z;const c=M.shot?clamp((M.time-M.shot.t)/.75):0;if(Math.abs((ring.c||0)-c)>.03){ring.c=c;ring.ch.geometry.dispose();ring.ch.geometry=new T.RingGeometry(.52,.64,40,1,Math.PI/2,Math.max(.01,c*Math.PI*2))}ring.ch.visible=c>0;
+    const me=M.me;ring.position.x=me.x;ring.position.z=me.z;ring.visible=!RP;const c=M.shot?clamp((M.time-M.shot.t)/.75):0;if(Math.abs((ring.c||0)-c)>.03){ring.c=c;ring.ch.geometry.dispose();ring.ch.geometry=new T.RingGeometry(.52,.64,40,1,Math.PI/2,Math.max(.01,c*Math.PI*2))}ring.ch.visible=c>0;
     const P=me.plan;mark.visible=!!(P&&me.human&&M.state==='rally');if(mark.visible){mark.position.x=P.c.x;mark.position.z=P.c.z}}
   if(msgT>0&&(msgT-=dt)<=0)$('msg').className='';if(tipT>0&&(tipT-=dt)<=0)$('tip').hidden=true}
 function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000||.016);last=n;if(!stad)return;tick(dt);camera(dt);R.render(scene,cam);
@@ -164,4 +172,4 @@ requestAnimationFrame(frame);
     stad=await s(stadium(scene,crestW));props();await s(cbin(`d/p${S.me}.json`));home();
     if('serviceWorker'in navigator&&location.protocol==='https:'&&!/claude/.test(location.hostname+document.referrer))navigator.serviceWorker.register('sw.js').catch(()=>{});
   }catch(e){console.error(e);$('load').hidden=true;dialog('<h2>Chargement impossible</h2><p>Vérifiez votre connexion, puis rechargez la page.</p>',[['Recharger',()=>location.reload()]])}})();
-self.__pwt={get M(){return M},S,start,tick,camera,render:()=>R.render(scene,cam),info:()=>R.info.render,set scr(v){screen=v},setup,set step(v){step=v},home};
+self.__pwt={get M(){return M},get RP(){return RP},S,start,tick,camera,render:()=>R.render(scene,cam),info:()=>R.info.render,set scr(v){screen=v},setup,set step(v){step=v},home};
