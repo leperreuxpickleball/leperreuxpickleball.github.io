@@ -7,8 +7,8 @@
 export const MARQUES=[{id:'weili',n:'WEILI'},{id:'gen',n:'GÉNÉRIQUE'}];
 export const PADS=[
   {m:'weili',n:'Ninja Neo',mm:16,forme:'hybride',bord:'#14161b',grip:'#eceef1',st:'Polyvalente',pow:.6,ctl:.65,rea:.75,img:'d/weili_neo.jpg',d:'Polyvalente, idéale pour débuter.'},
-  {m:'weili',n:'Ninja Ace',mm:16,forme:'hybride',bord:'#14161b',grip:'#eceef1',st:'Force',pow:1,ctl:.7,rea:.7,img:'d/weili_ace.jpg',d:'Pour frapper fort et finir les points. Offerte au vainqueur de Paris.',win:0,prix:1500},
-  {m:'weili',n:'Ninja Air',mm:16,forme:'hybride',bord:'#14161b',grip:'#eceef1',st:'Contrôle',pow:.7,ctl:1,rea:.8,img:'d/weili_air.jpg',d:'Pour placer la balle au centimètre. Offerte au vainqueur de Miami.',win:2,prix:2500},
+  {m:'weili',n:'Ninja Ace',mm:16,forme:'hybride',bord:'#14161b',grip:'#eceef1',st:'Force',pow:1,ctl:.7,rea:.7,img:'d/weili_ace.jpg',d:'Pour frapper fort et finir les points. Offerte au vainqueur de Paris.',win:0,prix:1800},
+  {m:'weili',n:'Ninja Air',mm:16,forme:'hybride',bord:'#14161b',grip:'#eceef1',st:'Contrôle',pow:.7,ctl:1,rea:.8,img:'d/weili_air.jpg',d:'Pour placer la balle au centimètre. Offerte au vainqueur de Miami.',win:2,prix:3000},
   // Raquettes sans marque, offertes (libre:true) : face noire, contour c
   {m:'gen',n:'A',mm:16,motif:'gen',c:'#f4f5f7',libre:true,st:'16 mm',pow:.6,ctl:.7,rea:.7,d:'16 mm, contour blanc. Équilibrée, sans surprise.'},
   {m:'gen',n:'B',mm:14,motif:'gen',c:'#050607',libre:true,st:'14 mm',pow:.8,ctl:.55,rea:.6,d:'14 mm, contour noir. Plus fine : plus de vitesse, moins de tolérance.'},
@@ -32,19 +32,19 @@ export const KITS=[
 // prix = pièces pour la débloquer ; sans prix, elle est offerte. Partenaire : ajouter marque:{n:'Nom',url:'https://…'}
 // La première est assortie à la tenue portée.
 export const SHOES=[{n:'Assorties',d:'Blanches, avec la couleur de votre tenue.',a:'#ffffff',c:'#0c0e12'},{n:'Blanches',d:'Blanc intégral, lignes gris clair.',a:'#ffffff',b:'#dfe4ea',c:'#a9b1bb'},{n:'Noires',d:'Noir mat, touches blanches.',a:'#23262d',b:'#f2f4f7',c:'#08090b'},
-  {n:'Marine',d:'Bleu marine, touches jaune vif.',a:'#1d3c7d',b:'#e4f02f',c:'#0a1533',prix:300},{n:'Corail',d:'Corail, touches marine.',a:'#ff6a50',b:'#14285c',c:'#7a1f1a',prix:300},{n:'Turquoise',d:'Turquoise, touches roses.',a:'#25c3bd',b:'#ff4fa0',c:'#0b4a52',prix:300}];
+  {n:'Marine',d:'Bleu marine, touches jaune vif.',a:'#1d3c7d',b:'#e4f02f',c:'#0a1533',prix:400},{n:'Corail',d:'Corail, touches marine.',a:'#ff6a50',b:'#14285c',c:'#7a1f1a',prix:400},{n:'Turquoise',d:'Turquoise, touches roses.',a:'#25c3bd',b:'#ff4fa0',c:'#0b4a52',prix:400}];
 export const TOPS=[['tee','T-shirt'],['tank','Débardeur'],['polo','Polo']];
 export const BOTS={f:[['skirt','uni','Jupe unie'],['skirt','bicolore','Jupe dégradée'],['short','bande','Short à bande']],m:[['short','uni','Short uni'],['short','bicolore','Short dégradé'],['short','bande','Short à bande']]};
-export const ACCS=[{id:'',n:'Tête nue'},{id:'band',n:'Bandeau',price:150},{id:'visor',n:'Visière',price:200},{id:'cap',n:'Casquette',price:250}];
-export const LENS={n:'Lunettes',price:300};
+export const ACCS=[{id:'',n:'Tête nue'},{id:'band',n:'Bandeau',price:200},{id:'visor',n:'Visière',price:250},{id:'cap',n:'Casquette',price:300}];
+export const LENS={n:'Lunettes',price:400};
 
 // Joueurs : id du personnage, sexe, prénom, nom, phrase, couleur, [haut, bas]
 // Nationalité des champions : code du pays, comme dans pays.js
 const NAT={0:'fr',3:'ma',8:'fr',14:'us',2:'vn',4:'es',6:'us',5:'au',1:'us',7:'no',11:'ma',13:'gb',10:'vn',12:'mx',9:'ca',15:'jp'};
 const P=(id,sex,first,name,d,c,top,bot,price)=>({id,sex,first,name,d,c,top,bot,price,pays:NAT[id]});
 export const CAST=[P(0,'f','Camille','Duval','Pose la balle où elle veut.','#2a63d8','tank','skirt'),P(3,'f','Amina','El Fassi','Un coup droit qui claque.','#1f8a5b','tank','skirt'),P(8,'m','Hugo','Marchand','Un amorti sur mesure, au centimètre.','#1b2a4a','polo','short'),P(14,'m','Marcus','Hill','Remplit le court à lui seul.','#2d3b4e','tank','short'),
-  P(2,'f','Linh','Tran','Tout revient. Absolument tout.','#c8202c','tee','short',600),P(4,'f','Lucía','Romero','Ses effets tournent la tête.','#6f5ae0','tank','skirt',600),P(6,'f','Naomi','Brooks','Plus le score est serré, mieux elle joue.','#2aa4bf','tank','short',800),P(5,'f','Ruby','Mackenzie','La plus grosse frappe du circuit féminin.','#2f9e44','tee','skirt',800),P(1,'f','Savannah','Reed','Accélère sur tout ce qui dépasse le filet.','#e8609a','tank','skirt',1000),P(7,'f','Ingrid','Solberg','Le meilleur service du tableau.','#33415e','tank','skirt',1200),
-  P(11,'m','Youssef','Amrani','Solide partout, faible nulle part.','#d06a14','tank','short',600),P(13,'m','Jack','Turner','Les mains les plus rapides au filet.','#1f8f4a','polo','short',600),P(10,'m','Minh','Pham','Déplacements éclair.','#d9b21f','tee','short',800),P(12,'m','Mateo','Vargas','Lift énorme, zéro peur.','#c8264a','tee','short',800),P(9,'m','Tyler','Banks',"Tape d'abord, réfléchit ensuite.",'#ff6f3a','tank','short',1000),P(15,'m','Kenta','Mori','Ne rate presque rien.','#33415e','tee','short',1200)];
+  P(2,'f','Linh','Tran','Tout revient. Absolument tout.','#c8202c','tee','short',750),P(4,'f','Lucía','Romero','Ses effets tournent la tête.','#6f5ae0','tank','skirt',750),P(6,'f','Naomi','Brooks','Plus le score est serré, mieux elle joue.','#2aa4bf','tank','short',1000),P(5,'f','Ruby','Mackenzie','La plus grosse frappe du circuit féminin.','#2f9e44','tee','skirt',1000),P(1,'f','Savannah','Reed','Accélère sur tout ce qui dépasse le filet.','#e8609a','tank','skirt',1250),P(7,'f','Ingrid','Solberg','Le meilleur service du tableau.','#33415e','tank','skirt',1500),
+  P(11,'m','Youssef','Amrani','Solide partout, faible nulle part.','#d06a14','tank','short',750),P(13,'m','Jack','Turner','Les mains les plus rapides au filet.','#1f8f4a','polo','short',750),P(10,'m','Minh','Pham','Déplacements éclair.','#d9b21f','tee','short',1000),P(12,'m','Mateo','Vargas','Lift énorme, zéro peur.','#c8264a','tee','short',1000),P(9,'m','Tyler','Banks',"Tape d'abord, réfléchit ensuite.",'#ff6f3a','tank','short',1250),P(15,'m','Kenta','Mori','Ne rate presque rien.','#33415e','tee','short',1500)];
 
 // Nom vendu à une marque : changer t et ajouter marque:{n:'Nom',url:'https://…'} (affiche « Tournoi présenté par » et le nom sur les panneaux)
 // Étapes du circuit. id = numéro des panneaux ; p = drapeau (d/drap_xx.png) ; pays = nom du pays ; need = id du tournoi à gagner avant ; lvl = difficulté de départ
@@ -81,14 +81,14 @@ export const SPONSORS=[];
 export const CONTACT='leperreuxpickleballclub@gmail.com';
 
 // Pièces. Tout se gagne en jouant ; les pièces permettent d'aller plus vite.
-export const PRIX={tenue:600,ville:1200};
+export const PRIX={tenue:750,ville:1500};
 // Cadeau de chaque jour, du 1er au 7e jour d'affilée, puis on recommence
 export const CADEAUX=[50,75,100,125,150,200,400];
 // Objectifs du jour : trois par jour. [statistique, nombre, texte, pièces]
 export const OBJECTIFS=[['play',3,'Jouer 3 matchs',60],['win',2,'Gagner 2 matchs',80],['dink',2,'Gagner 2 points sur un amorti',70],['smash',1,'Gagner un point au smash',80],['rally',1,'Tenir un échange de 15 frappes',80],['star',1,'Réussir un coup signature',70],['win',3,'Gagner 3 matchs',110]];
 export const BONUS_JOUR=100;
 // Achat de pièces avec de l'argent réel. Prix à valider par le club. url = page de paiement ; sans url, le bouton affiche « Bientôt ». montrer:false cache la rubrique.
-export const ACHATS={montrer:true,packs:[{n:1000,prix:'1,99 €',url:''},{n:3000,prix:'4,99 €',url:''},{n:8000,prix:'9,99 €',url:''}]};
+export const ACHATS={montrer:true,packs:[{n:1000,prix:'1,99 €',url:''},{n:3000,prix:'4,99 €',url:''},{n:10000,prix:'7,99 €',url:''}]};
 
 // Défis : statistique suivie, paliers, récompense du premier palier
 export const QUESTS=[['win','Matchs gagnés',[3,15,50],100],['smash','Points gagnés au smash',[10,50,200],80],['dink','Points gagnés sur un amorti',[10,50,200],80],['rally','Échanges de 15 frappes ou plus',[5,25,100],80],['star','Coups signature réussis',[5,25,100],80],['cup','Tournois gagnés',[1,4,12],200]];
