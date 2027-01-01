@@ -164,7 +164,7 @@ export class Match{
     const a=Math.min(1,dt*(ev||p.hit?18:11));p.vx+=(vx-p.vx)*a;p.vz+=(vz-p.vz)*a;p.x=clamp(p.x+p.vx*dt,-6.2,6.2);p.z+=p.vz*dt;let q=clamp(p.z*p.s,.32,9.6);if(p.volT>now&&this.state==='rally'){q=Math.max(q,KZ+.03)}else if(p.hit&&!p.hit.pl.cui&&p.hit.pl.b===0&&q<KZ+.03)q=KZ+.03;p.z=q*p.s;
     // regard vers la balle
     const an=Math.atan2(this.ball.x-p.x,this.ball.z-p.z);let r=an-p.yaw;r=Math.atan2(Math.sin(r),Math.cos(r));p.look+=(clamp(r,-.8,.8)*.55-p.look)*Math.min(1,dt*6);
-    const by=p.s>0?Math.PI:0;p.yaw=by+clamp(Math.abs(r)<1.6?r:0,-.5,.5)*(p.sw?0:.35)*(this.state==='rally'?1:0);
+    const by=p.s>0?Math.PI*(this.state==='point'&&this.done&&p.team===this.won?1-clamp((this.stT-.95)/.35,0,1):1):0;p.yaw=by+clamp(Math.abs(r)<1.6?r:0,-.5,.5)*(p.sw?0:.35)*(this.state==='rally'?1:0);
   }
   update(dt){
     this.time+=dt;this.stT+=dt;const now=this.time;

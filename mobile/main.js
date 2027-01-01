@@ -19,8 +19,9 @@ const DRAW={s:{f:[[5],[6],[4],[1]],m:[[11],[13],[12],[15]]},d:{f:[[2,5,'Lambert'
 const MODES=[['s','Simple','Un contre un'],['d','Double','Deux femmes ou deux hommes'],['x','Double mixte','Une femme et un homme']];
 
 /* ---------- Sauvegarde ---------- */
-const DEF={mode:'s',me:8,mate:0,top:'tee',bot:0,kit:'bleu',shoe:0,pad:1,round:0,pts:7,assist:true,sound:true,run:false,tips:0};
+const DEF={mode:'s',me:8,mate:0,top:'tee',bot:0,kit:'bleu',shoe:0,pad:1,round:0,pts:7,assist:true,mus:true,fx:true,run:false,tips:0};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('pwt-demo')||'{}')}}catch{}
+if(S.sound===false)S.mus=S.fx=false;delete S.sound;
 const save=()=>{try{localStorage.setItem('pwt-demo',JSON.stringify(S))}catch{}};
 const meDef=()=>ME.find(p=>p.id===S.me),mates=()=>{const m=meDef();return S.mode==='x'?ME.filter(p=>p.sex!==m.sex):ME.filter(p=>p.sex===m.sex&&p!==m)};
 const mateDef=()=>mates().find(p=>p.id===S.mate)||mates()[0];
@@ -46,9 +47,10 @@ function show(v){for(const o of[ballM,ballS,trail,ring,mark])o.visible=v}
 /* ---------- Son ---------- */
 let AC,bufs={},mus=null,musN,amb;const SFX=['bounce','cheer1','cheer2','cheer3','fanfare','hit_hard','hit_mid','hit_soft','nav','net','ok','ooh','whoosh','back'];
 async function dec(n){if(bufs[n])return bufs[n];const b=await(await fetch(`d/${n}.mp3`)).arrayBuffer();return bufs[n]=await AC.decodeAudioData(b)}
-function unlock(){if(!AC){const C=self.AudioContext||self.webkitAudioContext;if(!C)return;AC=new C();AC.g=AC.createGain();AC.g.gain.value=S.sound?1:0;AC.g.connect(AC.destination);SFX.forEach(n=>dec(n).catch(()=>{}));music(musN||'m_menu')}if(AC.state!=='running')AC.resume?.()}
+function volumes(){if(AC){AC.m.gain.value=S.mus?1:0;AC.g.gain.value=S.fx?1:0}}
+function unlock(){if(!AC){const C=self.AudioContext||self.webkitAudioContext;if(!C)return;AC=new C();AC.m=AC.createGain();AC.g=AC.createGain();AC.m.connect(AC.destination);AC.g.connect(AC.destination);volumes();SFX.forEach(n=>dec(n).catch(()=>{}));music(musN||'m_menu')}if(AC.state!=='running')AC.resume?.()}
 function snd(n,v=1){if(!AC||!bufs[n]||AC.state!=='running')return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=bufs[n];if(/hit|bounce/.test(n))s.playbackRate.value=.94+Math.random()*.12;g.gain.value=v;s.connect(g).connect(AC.g);s.start()}
-async function loop(n,v){const b=await dec(n),s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;g.gain.value=v;s.connect(g).connect(AC.g);s.start();return{stop(){g.gain.setTargetAtTime(0,AC.currentTime,.3);s.stop(AC.currentTime+1.5)}}}
+async function loop(n,v){const b=await dec(n),s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.loop=true;g.gain.value=v;s.connect(g).connect(/^m_/.test(n)?AC.m:AC.g);s.start();return{stop(){g.gain.setTargetAtTime(0,AC.currentTime,.3);s.stop(AC.currentTime+1.5)}}}
 async function music(n){musN=n;if(!AC)return;mus?.stop();mus=null;amb?.stop();amb=null;try{const m=await loop(n,n==='m_match'?.16:.4);if(musN!==n)return m.stop();mus=m;if(n==='m_match'&&!amb)amb=await loop('l_crowd',.35)}catch{}}
 addEventListener('pointerdown',unlock,true);addEventListener('pointerup',unlock,true);
 
@@ -122,8 +124,8 @@ async function start(){
 }
 function endMatch(){if(RP)finRP();M?.pl.forEach(p=>p.dispose());M=null;show(false);$('hud').hidden=true;wake?.release?.().catch?.(()=>{});wake=null;rel()}
 function pause(){if(!M||M.state==='over'||paused)return;paused=true;rel();const tg=(i,n,k)=>`<button class="tg" id="${i}">${n}<b>${S[k]?'Oui':'Non'}</b></button>`;
-  dialog(`<h2>Pause</h2><dl><dt>Service</dt><dd>placez-vous avec le joystick, un toucher lance la jauge, le second frappe dans le vert ou l’orange</dd><dt>Drive</dt><dd>frappe tendue</dd><dt>Amorti</dt><dd>balle courte dans la cuisine</dd><dt>Cuisine</dt><dd>zone près du filet : volée interdite</dd><dt>Lob</dt><dd>par-dessus l'adversaire</dd><dt>Smash</dt><dd>sur une balle haute</dd></dl>${tg('ta','Déplacement assisté','assist')}${tg('ts','Son','sound')}`,[['Reprendre',()=>{paused=false}],['Quitter le match',()=>{endMatch();home()},1]]);
-  $('db').querySelector('.go').before(drapeaux(snd));$('ta').onclick=e=>{S.assist=!S.assist;M.assist=S.assist;save();e.currentTarget.lastChild.textContent=S.assist?'Oui':'Non'};$('ts').onclick=e=>{S.sound=!S.sound;if(AC)AC.g.gain.value=S.sound?1:0;save();e.currentTarget.lastChild.textContent=S.sound?'Oui':'Non'}}
+  dialog(`<h2>Pause</h2><dl><dt>Service</dt><dd>placez-vous avec le joystick, un toucher lance la jauge, le second frappe dans le vert ou l’orange</dd><dt>Drive</dt><dd>frappe tendue</dd><dt>Amorti</dt><dd>balle courte dans la cuisine</dd><dt>Cuisine</dt><dd>zone près du filet : volée interdite</dd><dt>Lob</dt><dd>par-dessus l'adversaire</dd><dt>Smash</dt><dd>sur une balle haute</dd></dl>${tg('ta','Déplacement assisté','assist')}${tg('ts','Musique','mus')}${tg('tf','Bruitages','fx')}`,[['Reprendre',()=>{paused=false}],['Quitter le match',()=>{endMatch();home()},1]]);
+  $('db').querySelector('.go').before(drapeaux(snd));$('ta').onclick=e=>{S.assist=!S.assist;M.assist=S.assist;save();e.currentTarget.lastChild.textContent=S.assist?'Oui':'Non'};for(const [i,k] of[['ts','mus'],['tf','fx']])$(i).onclick=e=>{S[k]=!S[k];volumes();save();e.currentTarget.lastChild.textContent=S[k]?'Oui':'Non'}}
 $('bp').onclick=pause;$('rep').addEventListener('pointerdown',()=>{if(RP)RP.t=1e9});document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();AC?.suspend?.()}else AC?.resume?.()});
 
 /* ---------- Commandes ---------- */
@@ -142,7 +144,8 @@ const gpB=[];function pad(){const g=navigator.getGamepads?.()[0];if(!g||!M||jid!
 
 /* ---------- Caméra et boucle ---------- */
 const cp=new T.Vector3(0,9,22),ct=new T.Vector3(0,1,0),tp=new T.Vector3(),tt=new T.Vector3(),mo=new T.Object3D();let last=0,t=0,fs=0,fn=0,slow=0;
-function camera(dt){
+const fete=()=>!!M&&!RP&&M.done&&(M.state==='point'||M.state==='over')&&M.stT>1;
+function camera(dt){$('hud').classList.toggle('fete',fete());
   const w=innerWidth,h=HT(),a=w/h,port=a<1;let fov=36,k=Math.min(1,dt*4);cam.clearViewOffset();
   if(screen==='match'&&M){
     if(RP){const b=M.ball,h=M.vif.p,s=h.s,ph=h.root.position,p2=RP.t>M.vif.t+.16,ch=RP.p!==p2;RP.p=p2;
@@ -151,8 +154,8 @@ function camera(dt){
       else{const z=-s*clamp(-s*b.z,-4,8.8);tp.set(5.6,1,z);tt.set(clamp(b.x,-3,1.6),clamp(b.y*.65,.75,2.2),z);fov=port?56:42}
       k=ch?1:1-Math.exp(-dt*(p2?16:14));if(ch)cam.fov=fov}
     else if(M.intro>0){const u=1-M.intro/2.6,an=lerp(-.9,-.1,u);tp.set(Math.sin(an)*9,lerp(2.2,4,u),9+lerp(-1,4,u));tt.set(0,1,port?2:0);fov=port?56:38;k=1}
-    else if(M.state==='point'&&M.done&&M.stT>.8){const q=M.teams[M.won],s=q[0].s,x=q.reduce((a,p)=>a+p.x,0)/q.length,z=q.reduce((a,p)=>a+p.z,0)/q.length;tp.set(x+1.2,1.7,z-s*(q.length>1?(port?7.5:5):(port?5:3.8)));tt.set(x,1.05,z);fov=port?46:34;k=Math.min(1,dt*3)}
-    else{const mx=M.me.x,bx=M.ball.x;if(port){fov=52;const d=clamp(.62/a,1,1.5);tp.set(mx*.22+bx*.05,7.1*d,14.3+(d-1)*9);tt.set(mx*.16,0,-.2)}else{fov=clamp(32+(1.9-a)*9,30,42);tp.set(mx*.26+bx*.06,5.9,16.6);tt.set(mx*.2,.1,-.6)}const q=Math.max(0,M.me.z-7.2);tp.z+=q*1.1;tt.z+=q*.8}
+    else if(fete()){const q=M.teams[M.won],x=q.reduce((a,p)=>a+p.x,0)/q.length,z=q.reduce((a,p)=>a+p.z,0)/q.length,cz=z+(q.length>1?(port?6:4.6):(port?5:3.8));tp.set(x+1.2,z<0&&cz>0?2.7:1.7,cz);tt.set(x,1.05,z);fov=port?46:34;k=M.fe?Math.min(1,dt*3):1;if(!M.fe){M.fe=1;cam.fov=fov;if(q.length>1){const g=q[0].x<q[1].x?-1:1;q[0].x=x+g*.5;q[1].x=x-g*.5;q[0].z=q[1].z=z}}}
+    else{const mx=M.me.x,bx=M.ball.x;if(port){fov=52;const d=clamp(.62/a,1,1.5);tp.set(mx*.22+bx*.05,7.1*d,14.3+(d-1)*9);tt.set(mx*.16,0,-.2)}else{fov=clamp(32+(1.9-a)*9,30,42);tp.set(mx*.26+bx*.06,8.6,15.5);tt.set(mx*.2,0,1.5)}const q=Math.max(0,M.me.z-7.2);tp.z+=q*1.1;tt.z+=q*.8}
   }else if(screen==='setup'&&pv.length){const two=pv.length>1;fov=30;if(STEPS()[step]==='shoe'){if(port){tp.set(0,.62,3.2+3.1);tt.set(0,.13,3.2);cam.setViewOffset(w,h,0,h*.255,w,h)}else{tp.set(0,.5,3.2+2.1);tt.set(0,.16,3.2);cam.setViewOffset(w,h,w*.27,0,w,h)}}else if(port){tp.set(0,1.5,3.2+(two?10:9.2));tt.set(0,.93,3.2);cam.setViewOffset(w,h,0,h*.255,w,h)}else{tp.set(0,1.3,3.2+(two?5.2:4.4));tt.set(0,.98,3.2);cam.setViewOffset(w,h,w*.27,0,w,h)}k=Math.min(1,dt*5)}
   else{const an=Math.sin(t*.07)*.5;tp.set(Math.sin(an)*13,5.4+Math.sin(t*.11),Math.cos(an)*15);tt.set(0,2.2,-3);fov=port?58:42;k=Math.min(1,dt*2.5)}
   cp.lerp(tp,k);ct.lerp(tt,k);cam.position.copy(cp);if(M?.shake>0){M.shake-=dt;cam.position.x+=(Math.random()-.5)*.06;cam.position.y+=(Math.random()-.5)*.06}
@@ -166,8 +169,9 @@ function tick(dt){
     const b=M.ball;ballM.position.copy(b);ballM.rotation.x+=dt*9;ballM.rotation.y+=dt*4;ballS.position.set(b.x,.013,b.z);ballS.scale.setScalar(1+b.y*.18);ballS.material.opacity=.5/(1+b.y*.5);ballS.visible=trail.visible=!RP; // au ralenti, seule l'ombre réelle
 
     const H=trail.h;H.unshift(b.clone());H.length=Math.min(H.length,18);const fast=M.live&&M.incoming>10||M.live&&M.hits>1;for(let i=0;i<9;i++){const q=H[i*2];mo.position.copy(q||b);mo.scale.setScalar(fast&&q?1-i*.1:0);mo.updateMatrix();trail.setMatrixAt(i,mo.matrix)}trail.instanceMatrix.needsUpdate=true;
-    const me=M.me;ring.position.x=me.x;ring.position.z=me.z;ring.visible=!RP;const c=M.shot?clamp((M.time-M.shot.t)/.75):0;if(Math.abs((ring.c||0)-c)>.03){ring.c=c;ring.ch.geometry.dispose();ring.ch.geometry=new T.RingGeometry(.52,.64,40,1,Math.PI/2,Math.max(.01,c*Math.PI*2))}ring.ch.visible=c>0;
+    const me=M.me;ring.position.x=me.x;ring.position.z=me.z;ring.visible=!RP&&!(M.state==='point'&&M.done);const c=M.shot?clamp((M.time-M.shot.t)/.75):0;if(Math.abs((ring.c||0)-c)>.03){ring.c=c;ring.ch.geometry.dispose();ring.ch.geometry=new T.RingGeometry(.52,.64,40,1,Math.PI/2,Math.max(.01,c*Math.PI*2))}ring.ch.visible=c>0;
     const P=me.plan;mark.visible=!!(P&&me.human&&M.state==='rally');if(mark.visible){mark.position.x=P.c.x;mark.position.z=P.c.z}}
+  if(fete()&&M.state==='over')for(const p of M.pl)p.update(dt);
   if(msgT>0&&(msgT-=dt)<=0)$('msg').className='';if(tipT>0&&(tipT-=dt)<=0)$('tip').hidden=true}
 function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,(n-last)/1000||.016);last=n;if(!stad)return;tick(dt);camera(dt);R.render(scene,cam);
   // qualité adaptée au téléphone

@@ -7,8 +7,8 @@
 export const MARQUES=[{id:'weili',n:'WEILI'},{id:'gen',n:'GÉNÉRIQUE'}];
 export const PADS=[
   {m:'weili',n:'Ninja Neo',mm:16,forme:'hybride',bord:'#14161b',grip:'#eceef1',st:'Polyvalente',pow:.6,ctl:.65,rea:.75,img:'d/weili_neo.jpg',d:'Polyvalente, idéale pour débuter.'},
-  {m:'weili',n:'Ninja Ace',mm:16,forme:'hybride',bord:'#14161b',grip:'#eceef1',st:'Force',pow:1,ctl:.7,rea:.7,img:'d/weili_ace.jpg',d:'Pour frapper fort et finir les points. Offerte au vainqueur de Paris.',win:0,prix:1800},
-  {m:'weili',n:'Ninja Air',mm:16,forme:'hybride',bord:'#14161b',grip:'#eceef1',st:'Contrôle',pow:.7,ctl:1,rea:.8,img:'d/weili_air.jpg',d:'Pour placer la balle au centimètre. Offerte au vainqueur de Miami.',win:2,prix:3000},
+  {m:'weili',n:'Ninja Ace',mm:16,forme:'hybride',bord:'#14161b',grip:'#eceef1',st:'Force',pow:1,ctl:.7,rea:.7,img:'d/weili_ace.jpg',d:'Pour frapper fort et finir les points. Offerte au vainqueur de Paris.',win:0,prix:1000},
+  {m:'weili',n:'Ninja Air',mm:16,forme:'hybride',bord:'#14161b',grip:'#eceef1',st:'Contrôle',pow:.7,ctl:1,rea:.8,img:'d/weili_air.jpg',d:'Pour placer la balle au centimètre. Offerte au vainqueur de Miami.',win:2,prix:1000},
   // Raquettes sans marque, offertes (libre:true) : face noire, contour c
   {m:'gen',n:'A',mm:16,motif:'gen',c:'#f4f5f7',libre:true,st:'16 mm',pow:.6,ctl:.7,rea:.7,d:'16 mm, contour blanc. Équilibrée, sans surprise.'},
   {m:'gen',n:'B',mm:14,motif:'gen',c:'#050607',libre:true,st:'14 mm',pow:.8,ctl:.55,rea:.6,d:'14 mm, contour noir. Plus fine : plus de vitesse, moins de tolérance.'},
@@ -32,11 +32,11 @@ export const KITS=[
 // prix = pièces pour la débloquer ; sans prix, elle est offerte. Partenaire : ajouter marque:{n:'Nom',url:'https://…'}
 // La première est assortie à la tenue portée.
 export const SHOES=[{n:'Assorties',d:'Blanches, avec la couleur de votre tenue.',a:'#ffffff',c:'#0c0e12'},{n:'Blanches',d:'Blanc intégral, lignes gris clair.',a:'#ffffff',b:'#dfe4ea',c:'#a9b1bb'},{n:'Noires',d:'Noir mat, touches blanches.',a:'#23262d',b:'#f2f4f7',c:'#08090b'},
-  {n:'Marine',d:'Bleu marine, touches jaune vif.',a:'#1d3c7d',b:'#e4f02f',c:'#0a1533',prix:400},{n:'Corail',d:'Corail, touches marine.',a:'#ff6a50',b:'#14285c',c:'#7a1f1a',prix:400},{n:'Turquoise',d:'Turquoise, touches roses.',a:'#25c3bd',b:'#ff4fa0',c:'#0b4a52',prix:400}];
+  {n:'Marine',d:'Bleu marine, touches jaune vif.',a:'#1d3c7d',b:'#e4f02f',c:'#0a1533',prix:300},{n:'Corail',d:'Corail, touches marine.',a:'#ff6a50',b:'#14285c',c:'#7a1f1a',prix:300},{n:'Turquoise',d:'Turquoise, touches roses.',a:'#25c3bd',b:'#ff4fa0',c:'#0b4a52',prix:300}];
 export const TOPS=[['tee','T-shirt'],['tank','Débardeur'],['polo','Polo']];
 export const BOTS={f:[['skirt','uni','Jupe unie'],['skirt','bicolore','Jupe dégradée'],['short','bande','Short à bande']],m:[['short','uni','Short uni'],['short','bicolore','Short dégradé'],['short','bande','Short à bande']]};
-export const ACCS=[{id:'',n:'Tête nue'},{id:'band',n:'Bandeau',price:200},{id:'visor',n:'Visière',price:250},{id:'cap',n:'Casquette',price:300}];
-export const LENS={n:'Lunettes',price:400};
+export const ACCS=[{id:'',n:'Tête nue'},{id:'band',n:'Bandeau',price:100},{id:'visor',n:'Visière',price:100},{id:'cap',n:'Casquette',price:100}];
+export const LENS={n:'Lunettes',price:100};
 
 // Joueurs : id du personnage, sexe, prénom, nom, phrase, couleur, [haut, bas]
 // Nationalité des champions : code du pays, comme dans pays.js
@@ -81,7 +81,7 @@ export const SPONSORS=[];
 export const CONTACT='leperreuxpickleballclub@gmail.com';
 
 // Pièces. Tout se gagne en jouant ; les pièces permettent d'aller plus vite.
-export const PRIX={tenue:750,ville:1500};
+export const PRIX={haut:200,bas:200,chau:100,ville:1500};
 // Cadeau de chaque jour, du 1er au 7e jour d'affilée, puis on recommence
 export const CADEAUX=[50,75,100,125,150,200,400];
 // Objectifs du jour : trois par jour. [statistique, nombre, texte, pièces]

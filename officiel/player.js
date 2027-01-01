@@ -53,8 +53,8 @@ export function topTex(kind,k,name,crest,gauche){
 }
 export function botTex(style,k){
   const c=canvas(512,256),x=c.getContext('2d');x.fillStyle=k.d;x.fillRect(0,0,512,256);
-  if(style==='bande'){for(const u of[.25,.75]){x.fillStyle=k.b;x.fillRect(u*512-20,0,40,256);x.fillStyle=k.c;x.fillRect(u*512-5,0,10,256)}}
-  if(style==='bicolore'){const g=x.createLinearGradient(0,90,0,256);g.addColorStop(0,k.d);g.addColorStop(.35,k.c);g.addColorStop(1,k.b);x.fillStyle=g;x.fillRect(0,0,512,256)}
+  if(style==='bande'){for(const u of[.25,.75]){x.fillStyle=k.e||k.b;x.fillRect(u*512-20,0,40,256);x.fillStyle=k.f||k.c;x.fillRect(u*512-5,0,10,256)}}
+  if(style==='bicolore'){const g=x.createLinearGradient(0,90,0,256);g.addColorStop(0,k.d);g.addColorStop(.35,k.f||k.c);g.addColorStop(1,k.e||k.b);x.fillStyle=g;x.fillRect(0,0,512,256)}
   return ctex(c,true);
 }
 import {KITS,PADS,SHOES} from './data.js';
