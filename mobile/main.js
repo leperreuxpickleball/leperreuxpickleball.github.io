@@ -97,7 +97,7 @@ const ui={
 function tip(t){$('tip').textContent=t;$('tip').hidden=false;tipT=6}
 function dialog(h,bs){const d=$('db');d.innerHTML=h;for(const[n,f,a]of bs){const b=document.createElement('button');b.className='go'+(a?' alt':'');b.innerHTML=`<span>${n}</span>`;b.onclick=()=>{snd('ok');$('dlg').hidden=true;f()};d.append(b)}$('dlg').hidden=false}
 // Case à côté du score : mettre le logo dans d/ et indiquer img:'d/logo.png'. Sans logo, le texte « vide » s'affiche.
-const LOGO_SCORE={n:'',img:'',vide:'Votre logo'};
+const LOGO_SCORE={n:'Le Perreux Pickleball Club',img:'d/crest.webp',vide:''};
 function logo(m=LOGO_SCORE){const b=$('lg');b.replaceChildren();b.hidden=!m.img&&!m.vide;if(m.img){const i=new Image();i.alt=m.n;i.onerror=()=>b.hidden=true;i.src=m.img;b.append(i)}else b.textContent=m.vide||''}
 async function start(){
   screen='load';$('setup').hidden=true;$('dlg').hidden=true;$('title').hidden=false;$('bplay').hidden=$('bcont').hidden=true;$('load').hidden=false;const bar=$('load').firstChild;bar.style.width='5%';
