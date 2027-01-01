@@ -36,7 +36,8 @@ const ctex=(c,flip=false)=>{const t=new T.CanvasTexture(c);t.flipY=flip;t.colorS
 export function topTex(kind,k,name,crest,gauche){
   const c=canvas(1024,512),x=c.getContext('2d'),X=u=>(u+.5)*1024;
   x.fillStyle=k.a;x.fillRect(0,0,1024,512);
-  if(kind==='tee'){ // bande large et vague
+  if(k.m)motif(x,1024,512,k.m,k.b,k.c);
+  else if(kind==='tee'){ // bande large et vague
     x.fillStyle=k.b;for(const s of[-1,1]){x.fillRect(X(.25*s)-34,0,68,512);x.fillStyle=k.c;x.fillRect(X(.25*s)-34+(s>0?-12:68),0,12,512);x.fillStyle=k.b}
   }else if(kind==='tank'){ // dégradé diagonal
     for(const s of[-.5,0,.5]){x.save();x.translate(X(s),0);x.fillStyle=k.b;x.beginPath();x.moveTo(-190,0);x.lineTo(190,0);x.lineTo(190,120);x.lineTo(-190,250);x.fill();x.fillStyle=k.c;x.beginPath();x.moveTo(-190,262);x.lineTo(190,132);x.lineTo(190,152);x.lineTo(-190,282);x.fill();x.restore()}
@@ -45,7 +46,7 @@ export function topTex(kind,k,name,crest,gauche){
   }
   x.textAlign='center';x.fillStyle=k.t||'#fff';x.font='84px Titre,sans-serif';
   // le tissu se lit de l'extérieur : dos centré sur u = ±0,5
-  x.save();x.lineWidth=8;x.strokeStyle=k.a;for(const q of[0,1024]){x.save();x.translate(q,172);x.scale(Math.min(1.5,300/x.measureText(name.toUpperCase()).width),.8);x.strokeText(name.toUpperCase(),0,0);x.fillText(name.toUpperCase(),0,0);x.restore()}x.restore();
+  x.save();x.lineWidth=k.m?26:8;x.lineJoin='round';x.strokeStyle=k.a;for(const q of[0,1024]){x.save();x.translate(q,172);x.scale(Math.min(1.5,300/x.measureText(name.toUpperCase()).width),.8);x.strokeText(name.toUpperCase(),0,0);x.fillText(name.toUpperCase(),0,0);x.restore()}x.restore();
   if(crest)for(const q of[0,1024])x.drawImage(crest,q-82,190,164,112);
   if(crest)x.drawImage(crest,X(.075)-34,112,68,48);
   if(gauche){const m=canvas(1024,512),y=m.getContext('2d');y.translate(1024,0);y.scale(-1,1);y.drawImage(c,0,0);return ctex(m,true)}
@@ -53,11 +54,14 @@ export function topTex(kind,k,name,crest,gauche){
 }
 export function botTex(style,k){
   const c=canvas(512,256),x=c.getContext('2d');x.fillStyle=k.d;x.fillRect(0,0,512,256);
-  if(style==='bande'){for(const u of[.25,.75]){x.fillStyle=k.e||k.b;x.fillRect(u*512-20,0,40,256);x.fillStyle=k.f||k.c;x.fillRect(u*512-5,0,10,256)}}
+  if(k.bm)motif(x,512,256,k.bm,k.e,k.f,.5);
+  else if(style==='bande'){for(const u of[.25,.75]){x.fillStyle=k.e||k.b;x.fillRect(u*512-20,0,40,256);x.fillStyle=k.f||k.c;x.fillRect(u*512-5,0,10,256)}}
   if(style==='bicolore'){const g=x.createLinearGradient(0,90,0,256);g.addColorStop(0,k.d);g.addColorStop(.35,k.f||k.c);g.addColorStop(1,k.e||k.b);x.fillStyle=g;x.fillRect(0,0,512,256)}
   return ctex(c,true);
 }
 import {KITS,PADS,SHOES} from './data.js';
+import {motif} from './secrets.js';
+import {lunettes} from './lunettes.js';
 import {peindre,toiles,reperes,sculpter,taille,greffer} from './look.js';
 const padC={};
 // Silhouette en goutte : [hauteur depuis le haut, demi-largeur], de 0 à 1
@@ -70,6 +74,9 @@ function hybride(mm){if(hybG)return hybG;const s=new T.Shape(),P=HYB.map(([y,w])
 export async function padArt(i,crest){
   if(padC[i])return padC[i];const p=PADS[i],hy=p.forme==='hybride',c=hy?canvas(400,580):canvas(256,352),x=c.getContext('2d');
   if(p.img){const im=await new Promise((ok,ko)=>{const q=new Image();q.onload=()=>ok(q);q.onerror=ko;q.src=p.img});x.drawImage(im,0,0,c.width,c.height);return padC[i]=c}
+  if(p.motif==='sec'){ // collection secrète : motif de la ville, cadre, écusson et nom
+    await document.fonts.load('40px Titre').catch(()=>{});const q=p.q;x.fillStyle=q.a;x.fillRect(0,0,256,352);motif(x,256,352,q.m,q.b,q.c,.8);x.strokeStyle=q.d;x.lineWidth=22;x.strokeRect(0,0,256,352);x.strokeStyle=q.c===q.d?q.b:q.c;x.lineWidth=4;x.beginPath();x.roundRect(14,14,228,324,26);x.stroke();
+    x.fillStyle='#ffffff';x.beginPath();x.arc(128,140,62,0,7);x.fill();x.lineWidth=5;x.strokeStyle=q.d;x.stroke();if(crest)x.drawImage(crest,80,92,96,96);x.fillStyle=q.d;x.fillRect(0,250,256,50);x.fillStyle='#ffffff';x.textAlign='center';x.textBaseline='middle';const t=q.n.toUpperCase();x.font='34px Titre,sans-serif';const w=Math.min(1,212/x.measureText(t).width);x.translate(128,277);x.scale(w,1);x.fillText(t,0,0);return padC[i]=c}
   if(p.motif==='gen'){ // face noire texturée, contour de couleur, lettre et épaisseur
     await document.fonts.load('40px Titre').catch(()=>{});x.fillStyle=p.c;x.fillRect(0,0,256,352);const r=(m,q,f)=>{x.fillStyle=f;x.beginPath();x.roundRect(m,m,256-2*m,352-2*m,q);x.fill()};
     if(p.c==='#050607')r(13,40,'#6d737d');r(16,38,'#1d2026');x.save();x.clip();x.strokeStyle='#272b32';x.lineWidth=2;for(let j=-352;j<256;j+=11){x.beginPath();x.moveTo(j,352);x.lineTo(j+352,0);x.stroke()}x.restore();
@@ -155,7 +162,7 @@ export class Player{
     const mats={skin:tint(new S({map:t.s,roughness:.62,vertexColors:true})),head:tint(new S({map:t.h,roughness:.6,vertexColors:true})),
       hair:new S({map:t.hr,roughness:.75,alphaTest:.42,side:T.DoubleSide}),shoe:new S({map:t.sh,roughness:.7}),
       top:new S({map:topTex(o.top,k,o.name,crest,o.gauche),roughness:.85,side:T.DoubleSide}),bot:new S({map:botTex(o.bot[1],k),roughness:.85,side:T.DoubleSide}),
-      sock:flat(k.s),wrist:flat(k.s),under:flat(k.d),cap:dbl(k.a),visor:dbl(k.b),band:flat(k.c),lens:new S({color:'#10131a',roughness:.15,metalness:.4})};
+      sock:flat(k.s),wrist:flat(k.s),under:flat(k.d),cap:dbl(o.accC||k.a),visor:dbl(o.accC||k.b),band:flat(o.accC||k.c)};
     mats.skinS=mats.skin;mats.hair.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(vNormal);')};mats.top.map.offset.x=.5;mats.bot.map.offset.x=.5;
     if(t.nt){mats.top.normalMap=t.nt;t.nt.channel=1}if(t.nb&&o.bot[0]==='short'){mats.bot.normalMap=t.nb;t.nb.channel=1}
     this.mats=mats;
@@ -164,7 +171,8 @@ export class Player{
       if(n==='skinS'&&o.top!=='tank'||n==='under'&&o.bot[0]!=='skirt'||n==='lens'&&!o.lens||(n==='cap'||n==='visor'||n==='band')&&o.acc!==n||n==='hair'&&o.acc==='cap')continue;
       const gm=X===B&&this.greffe?.[n]||geo(X,m,true,X===C0?new Int16Array(B.buf,B.base+B.meta.mor[n],m.nv*3):null);
       if(m.top){const q=gm.attributes.position.array,w=gm.attributes.normal.array;for(let i=0;i<m.nv;i++)for(let a=0;a<3;a++)q[i*3+a]+=w[i*4+a]/127*.005}
-      const M=new T.SkinnedMesh(gm,mats[m.top?'top':m.bot?'bot':n]);M.bindMode=T.DetachedBindMode;M.bind(sk,new T.Matrix4());gm.computeBoundingSphere();M.boundingSphere=gm.boundingSphere;M.frustumCulled=false;M.castShadow=n!=='sock'&&n!=='wrist';root.add(M);if(o.look){if(n==='head')this.rep=reperes(gm);(this.geos??=[]).push([gm,n==='head'?'head':['hair','cap','visor','band','lens'].includes(n)?'haut':'corps'])}
+      let pieces=[[gm,n,mats[m.top?'top':m.bot?'bot':n]]];if(n==='lens'){const l=lunettes(gm,o.lensC||{});Object.assign(mats,l.mats);pieces=[[l.monture,'lens',mats.mont],[l.verre,'lens',mats.lens]]}
+      for(const [gm,n,mt] of pieces){const M=new T.SkinnedMesh(gm,mt);M.bindMode=T.DetachedBindMode;M.bind(sk,new T.Matrix4());gm.computeBoundingSphere();M.boundingSphere=gm.boundingSphere;M.frustumCulled=false;M.castShadow=n!=='sock'&&n!=='wrist';root.add(M);if(o.look){if(n==='head')this.rep=reperes(gm);(this.geos??=[]).push([gm,n==='head'?'head':['hair','cap','visor','band','lens'].includes(n)?'haut':'corps'])}}
     }
     this.tint=B.meta.tint;this.ech=1;this.sens=o.gauche?-1:1;root.scale.x=this.sens;mats.skin.color.setRGB(2*B.meta.tint[0],2*B.meta.tint[1],2*B.meta.tint[2]);
     const pd=this.paddle=new T.Group(),P=PADS[o.pad],g=new T.Group();g.scale.set(P.wide?1.13:1,1,P.mm/14.4);pd.add(g);

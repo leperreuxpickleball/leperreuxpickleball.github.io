@@ -1,10 +1,11 @@
+import {SERIES} from './secrets.js';
 // Tout ce qui se règle sans toucher au moteur : raquettes, tenues, villes, packs, sponsors.
 // Raquettes. Pour utiliser une photo : mettre le fichier dans d/ et indiquer img:'d/ma-raquette.jpg' (face seule, format 8 x 11).
 // Raquette d'une marque partenaire : ajouter marque:{n:'Nom',url:'https://…'} (le jeu affiche « Partenariat » et le lien)
 // mm = épaisseur, wide = tête large, pow/ctl/rea = vitesse, contrôle, tolérance (0 à 1)
 // forme:'hybride' = silhouette en goutte (image 400 x 580 de la face) ; bord et grip = couleurs ; st = style affiché
 // Marques de raquettes : une ligne par marque ; chaque raquette indique la sienne avec m
-export const MARQUES=[{id:'weili',n:'WEILI'},{id:'gen',n:'GÉNÉRIQUE'}];
+export const MARQUES=[{id:'weili',n:'WEILI'},{id:'gen',n:'GÉNÉRIQUE'},{id:'pwt',n:'PWT',sec:1}];
 export const PADS=[
   {m:'weili',n:'Ninja Neo',mm:16,forme:'hybride',bord:'#14161b',grip:'#eceef1',st:'Polyvalente',pow:.6,ctl:.65,rea:.75,img:'d/weili_neo.jpg',d:'Polyvalente, idéale pour débuter.'},
   {m:'weili',n:'Ninja Ace',mm:16,forme:'hybride',bord:'#14161b',grip:'#eceef1',st:'Force',pow:1,ctl:.7,rea:.7,img:'d/weili_ace.jpg',d:'Pour frapper fort et finir les points. Offerte au vainqueur de Paris.',win:0,prix:1000},
@@ -36,7 +37,8 @@ export const SHOES=[{n:'Assorties',d:'Blanches, avec la couleur de votre tenue.'
 export const TOPS=[['tee','T-shirt'],['tank','Débardeur'],['polo','Polo']];
 export const BOTS={f:[['skirt','uni','Jupe unie'],['skirt','bicolore','Jupe dégradée'],['short','bande','Short à bande']],m:[['short','uni','Short uni'],['short','bicolore','Short dégradé'],['short','bande','Short à bande']]};
 export const ACCS=[{id:'',n:'Tête nue'},{id:'band',n:'Bandeau',price:100},{id:'visor',n:'Visière',price:100},{id:'cap',n:'Casquette',price:100}];
-export const LENS={n:'Lunettes',price:100};
+// Lunettes : [nom, verre, monture, opacité]. Ajouter à la fin : les sauvegardes retiennent le rang
+export const LENS=[['Fumées','#10131a','#14171e'],['Bleu miroir','#1f6fe0','#f2f4f8'],['Rouge miroir','#d8202c','#14171e'],['Orange miroir','#ff7a1a','#f2f4f8'],['Jaune','#f2c81e','#14171e'],['Vert miroir','#1fae5a','#14171e'],['Rose miroir','#f0509a','#f2f4f8'],['Violet miroir','#7a3ff0','#14171e'],['Transparentes','#dfeaf6','#14171e',.3]].map(([n,c,m,o])=>({n,c,m,o,price:100}));
 
 // Joueurs : id du personnage, sexe, prénom, nom, phrase, couleur, [haut, bas]
 // Nationalité des champions : code du pays, comme dans pays.js
@@ -96,3 +98,7 @@ export const QUESTS=[['win','Matchs gagnés',[3,15,50],100],['smash','Points gag
 // Inscription. Tant que service est vide, les écrans fonctionnent en aperçu : rien n'est envoyé ni enregistré ailleurs que sur le téléphone, et l'e-mail n'est pas gardé.
 // active : false = jeu sans inscription. À passer à true avec la future rubrique en ligne.
 export const INSCRIPTION={active:false,service:''};
+// Objets secrets, rangés après tous les autres. Les sauvegardes retiennent le rang : un nouvel objet ordinaire s'ajoute donc APRÈS cette boucle, avec KITS.push ou PADS.push
+for(const q of SERIES){KITS.push({...q,win:undefined});
+  PADS.push({m:'pwt',sec:1,sp:q.sp,n:q.n,mm:q.i%2?14:16,motif:'sec',q,st:q.i%2?'Force':'Contrôle',pow:q.i%2?.95:.75,ctl:q.i%2?.75:.95,rea:.78,d:'Pièce de collection, trouvée dans un coffre Élite.'});
+  ACCS.push({id:'x'+q.i,sec:1,sp:q.sp,t:q.acc,c:q.acc==='cap'?q.a:q.b,n:({cap:'Casquette',visor:'Visière',band:'Bandeau'})[q.acc]+' '+q.n})}
