@@ -138,7 +138,7 @@ export class Player{
       hair:new S({map:t.hr,roughness:.75,alphaTest:.42,side:T.DoubleSide}),shoe:new S({map:t.sh,roughness:.7}),
       top:new S({map:topTex(o.top,k,o.name,crest),roughness:.85,side:T.DoubleSide}),bot:new S({map:botTex(o.bot[1],k),roughness:.85,side:T.DoubleSide}),
       misc:flat(k.s),under:flat(k.d),cap:flat(k.a),acc:flat(k.b),lens:new S({color:'#10131a',roughness:.15,metalness:.4})};
-    mats.skinS=mats.skin;mats.top.map.offset.x=.5;mats.bot.map.offset.x=.5;
+    mats.skinS=mats.skin;mats.hair.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(vNormal);')};mats.top.map.offset.x=.5;mats.bot.map.offset.x=.5;
     if(t.nt){mats.top.normalMap=t.nt;t.nt.channel=1}if(t.nb&&o.bot[0]==='short'){mats.bot.normalMap=t.nb;t.nb.channel=1}
     this.mats=mats;
     for(const m of B.meta.parts){

@@ -200,5 +200,8 @@ export class Match{
   }
   begin(p){const {pl,sh}=p.hit,y=pl.c.y;pl.cui=pl.b===0&&Math.abs(p.z)<KZ-.02;let t=pl.side;if(t==='sm'&&y<1.5)t='fh';if(y>1.6)t='sm';else if(sh.k==='dink'||sh.k==='lob'||y<.55)t='l'+(t==='sm'?'fh':t);p.swing(t,Math.max(.08,pl.t-this.time),pl.c);this.snd('whoosh',.25)}
   // Rejoue une image enregistrée
-  show(i){const f=this.rec[Math.min(this.rec.length-1,Math.floor(i))];if(!f)return;this.ball.copy(f.b);f.p.forEach((a,j)=>{const p=this.pl[j];for(let k=0;k<p.M.length;k++)p.M[k].fromArray(a[0],k*16);p.root.position.set(a[1],a[2],a[3]);p.root.rotation.y=a[4];p.paddle.position.copy(a[5]);p.paddle.quaternion.copy(a[6])})}
+// i peut tomber entre deux images : tout est alors lissé (corps, raquette, balle), sinon le ralenti saccade
+  show(i){const r=this.rec,n=r.length;if(!n)return;i=clamp(i,0,n-1);const f=r[Math.floor(i)],g=r[Math.min(n-1,Math.floor(i)+1)],u=i-Math.floor(i);this.ball.lerpVectors(f.b,g.b,u);
+    f.p.forEach((a,j)=>{const b=g.p[j],p=this.pl[j],A=a[0],B=b[0];for(let k=0;k<p.M.length;k++){const e=p.M[k].elements;for(let q=0,o=k*16;q<16;q++)e[q]=A[o+q]+(B[o+q]-A[o+q])*u}
+      p.root.position.set(lerp(a[1],b[1],u),lerp(a[2],b[2],u),lerp(a[3],b[3],u));p.root.rotation.y=a[4]+Math.atan2(Math.sin(b[4]-a[4]),Math.cos(b[4]-a[4]))*u;p.paddle.position.lerpVectors(a[5],b[5],u);p.paddle.quaternion.slerpQuaternions(a[6],b[6],u)})}
 }

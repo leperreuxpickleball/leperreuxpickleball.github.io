@@ -38,7 +38,7 @@ const level=(c,cat,mode,r)=>Math.min(1.2,c.lvl+CATS[cat].add+(mode==='s'?.2:0)+r
 
 /* ---------- Rendu ---------- */
 const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
-let dpr=Math.min(devicePixelRatio||1,2);const scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.1,320);
+let dpr=Math.min(devicePixelRatio||1,2);const scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.25,320);
 function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(dpr);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 let crest,stad,stadId=-1,ballM,ballS,trail,ring,mark;
 function props(){
@@ -66,7 +66,9 @@ function sponsorLed(ct){const l=[...(ct.marque?[{n:ct.t},{n:ct.marque.n}]:[]),..
 let pubArt=null,pubDe=null;async function prepPub(c){const p={...PUB_RALENTI,...c.pub};pubDe=p;const e=document.createElement('canvas');e.width=1024;e.height=128;const x=e.getContext('2d');x.fillStyle=p.fond;x.fillRect(0,0,1024,128);let im=null;if(p.img)try{im=await img(p.img)}catch{}
   const t=(p.n||(im?'':p.vide)).toUpperCase();x.font='92px Titre';x.textBaseline='middle';const ih=100,iw=im?Math.min(300,im.width/im.height*ih):0,tw=t?x.measureText(t).width:0,g=iw&&tw?22:0,k=Math.min(1,460/(iw+g+tw));for(const cx of[256,768]){x.save();x.translate(cx-(iw+g+tw)*k/2,64);x.scale(k,1);if(im){const h=Math.min(ih,iw*im.height/im.width);x.drawImage(im,0,-h/2,iw,h)}x.fillStyle=p.texte;x.fillText(t,iw+g,6);x.restore()}
   pubArt=im||t?e:null;const d=$('rpub');d.replaceChildren();d.hidden=!pubArt;if(pubArt){d.append(el('small','','Ralenti présenté par'));if(im){const i=new Image();i.src=p.img;i.alt=p.n;d.append(i)}if(!im||p.n)d.append(el('b','',''));const b=d.querySelector('b');if(b)b.textContent=p.n||p.vide}}
-function finRP(){RP=null;stad.pub(null);$('rep').hidden=true;$('hud').classList.remove('rp')}
+// Position exacte dans l'enregistrement, entre deux images
+const vue=(r,q)=>{if(!q.i)return 0;const a=r[q.i-1].t,b=r[q.i].t;return q.i-1+clamp((q.t-a)/Math.max(1e-4,b-a))};
+function finRP(){RP=null;stad.bout(false);stad.pub(null);$('rep').hidden=true;$('hud').classList.remove('rp')}
 let goT=0;async function setCity(id){if(stadId===id)return;const k=++goT,s=await stadium(scene,city(id),sponsorLed(city(id)));if(k!==goT){s.dispose();return}stad?.dispose();stad=s;stadId=id;R.toneMappingExposure=s.expo}
 
 /* ---------- Aperçu du joueur ---------- */
@@ -300,8 +302,8 @@ function camera(dt){
     if(RP){const b=M.ball,h=M.vif.p,s=h.s,ph=h.root.position,p2=RP.t>M.vif.t+.16,ch=RP.p!==p2;RP.p=p2;
       // plan 1 : de côté, au ras du sol, le panneau derrière le frappeur ; plan 2 : la caméra longe le panneau avec la balle
       if(!p2){tp.set(Math.min(5.7,ph.x+(port?4.6:4.1)),port?.95:.85,ph.z-s*1.5);tt.set(ph.x-.4,port?1.12:1.08,ph.z-s*.1);fov=port?52:42}
-      else{const z=-s*clamp(-s*b.z,2,8.6);tp.set(5.6,1,z);tt.set(clamp(b.x,-3,2),.75,z+s*.3);fov=port?50:40}
-      k=ch?1:Math.min(1,dt*(p2?5:8));if(ch)cam.fov=fov}
+      else{const z=-s*clamp(-s*b.z,-4,8.8);tp.set(5.6,1,z);tt.set(clamp(b.x,-3,1.6),clamp(b.y*.65,.75,2.2),z);fov=port?56:42}
+      k=ch?1:1-Math.exp(-dt*(p2?16:14));if(ch)cam.fov=fov}
     else if(M.intro>0){const u=1-M.intro/2.6,an=lerp(-.9,-.1,u);tp.set(Math.sin(an)*9,lerp(2.2,4,u),9+lerp(-1,4,u));tt.set(0,1,port?2:0);fov=port?56:38;k=1}
     else if(M.state==='point'&&M.done&&M.stT>.8){const q=M.teams[M.won],s=q[0].s,x=q.reduce((a,p)=>a+p.x,0)/q.length,z=q.reduce((a,p)=>a+p.z,0)/q.length;tp.set(x+1.2,1.7,z-s*(q.length>1?(port?7.5:5):(port?5:3.8)));tt.set(x,1.05,z);fov=port?46:34;k=Math.min(1,dt*3)}
     else{const mx=M.me.x,bx=M.ball.x,v=S.vue-1;if(port){fov=52;const d=clamp(.62/a,1,1.5)*[1.22,1,.76][v],su=[.14,.22,.62][v];tp.set(mx*su+bx*.05,7.1*d,14.3+(d-1)*[9,9,15][v]);tt.set(mx*su*.8,0,[-.6,-.2,.9][v])}else{fov=clamp(32+(1.9-a)*9,30,42)*[1.16,1,.9][v];const su=[.2,.26,.5][v];tp.set(mx*su+bx*.06,[7.2,5.9,4.7][v],[18,16.6,14.6][v]);tt.set(mx*su*.8,.1,[-.6,-.6,.2][v])}const q=Math.max(0,M.me.z-7.2);tp.z+=q*1.1;tt.z+=q*.8}
@@ -310,20 +312,21 @@ function camera(dt){
   cp.lerp(tp,k);ct.lerp(tt,k);cam.position.copy(cp);if(M?.shake>0){M.shake-=dt;cam.position.x+=(Math.random()-.5)*.06;cam.position.y+=(Math.random()-.5)*.06}
   cam.fov+=(fov-cam.fov)*k;cam.lookAt(ct);cam.updateProjectionMatrix()}
 function tick(dt){
-  t+=dt;stad.update(dt,t);for(const p of pv)p.update(dt);
-  if(RP&&M&&!paused){RP.t+=dt*.42;const r=M.rec;while(RP.i<r.length-1&&r[RP.i].t<RP.t)RP.i++;M.show(RP.i);if(RP.i>=r.length-1){finRP();M.stT=Math.max(M.stT,M.done?2.2:2)}}
-  else if(M&&M.replay&&M.state==='point'&&M.stT>.95&&M.rec.length>40&&!paused){M.replay=false;const r=M.rec;RP={t:Math.max(r[0].t,M.vif.t-.95),i:0};stad.pub(pubArt);while(r[RP.i].t<RP.t)RP.i++;RP.side=M.ball.x>0?-1:1;$('rep').hidden=false;$('hud').classList.add('rp')}
+  t+=RP&&!paused?dt*.42:dt;stad.update(dt,t);for(const p of pv)p.update(dt);
+  if(RP&&M&&!paused){RP.t+=dt*.42;const r=M.rec;while(RP.i<r.length-1&&r[RP.i].t<RP.t)RP.i++;M.show(vue(r,RP));if(RP.i>=r.length-1||M.state==='point'&&RP.t>M.vif.t+.16&&Math.abs(M.ball.z)>10.4){finRP();M.stT=Math.max(M.stT,M.done?2.2:2)}}
+  else if(M&&M.replay&&M.state==='point'&&M.stT>.95&&M.rec.length>40&&!paused){M.replay=false;const r=M.rec;RP={t:Math.max(r[0].t,M.vif.t-.95),i:0};stad.pub(pubArt);while(r[RP.i].t<RP.t)RP.i++;M.show(vue(r,RP));stad.bout(true);RP.side=M.ball.x>0?-1:1;$('rep').hidden=false;$('hud').classList.add('rp')}
   if(M&&M.slow>0&&!paused&&!RP){M.slow-=dt;dt*=.38}
   if(M&&!paused&&M.state!=='over'){if(RP){}else if(M.intro>0){M.intro-=dt;if(M.intro<=0){M.hold=false;M.stT=0}for(const p of M.pl)p.update(dt);M.ball.copy(M.hand(M.server()))}else{pad();M.update(dt)}
     if(!M)return;{const s=$('btns').lastElementChild,v=Math.round(M.gaugeS*100);if(s.v!==v){s.v=v;s.style.setProperty('--g',v);s.classList.toggle('full',v>=100)}}{const g=$('sv').firstElementChild;if(M.gauge)g.firstElementChild.style.bottom=`calc(${M.gaugeV()*100}% - 3px)`;g.style.setProperty('--h',M.gaugeH()*100+'%')}
-    const b=M.ball;ballM.position.copy(b);ballM.rotation.x+=dt*9;ballM.rotation.y+=dt*4;ballS.position.set(b.x,.013,b.z);ballS.scale.setScalar(1+b.y*.18);ballS.material.opacity=.5/(1+b.y*.5);
+    const b=M.ball;ballM.position.copy(b);ballM.rotation.x+=dt*9;ballM.rotation.y+=dt*4;ballS.position.set(b.x,.013,b.z);ballS.scale.setScalar(1+b.y*.18);ballS.material.opacity=.5/(1+b.y*.5);ballS.visible=trail.visible=!RP; // au ralenti, seule l'ombre réelle
+
     const H=trail.h;H.unshift(b.clone());H.length=Math.min(H.length,18);const fast=M.live&&M.incoming>10||M.live&&M.hits>1;for(let i=0;i<9;i++){const q=H[i*2];mo.position.copy(q||b);mo.scale.setScalar(fast&&q?1-i*.1:0);mo.updateMatrix();trail.setMatrixAt(i,mo.matrix)}trail.instanceMatrix.needsUpdate=true;
     const me=M.me;ring.position.x=me.x;ring.position.z=me.z;ring.visible=!RP;const c=M.shot?clamp((M.time-M.shot.t)/.75):0;if(Math.abs((ring.c||0)-c)>.03){ring.c=c;ring.ch.geometry.dispose();ring.ch.geometry=new T.RingGeometry(.52,.64,40,1,Math.PI/2,Math.max(.01,c*Math.PI*2))}ring.ch.visible=c>0;
     const P=me.plan;mark.visible=!!(P&&me.human&&M.state==='rally');if(mark.visible){mark.position.x=P.c.x;mark.position.z=P.c.z}}
   if(msgT>0&&(msgT-=dt)<=0)$('msg').className='';if(tipT>0&&(tipT-=dt)<=0)$('tip').hidden=true}
 function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,(n-lastT)/1000||.016);lastT=n;if(!stad)return;tick(dt);camera(dt);R.render(scene,cam);
   // qualité adaptée au téléphone
-  fs+=dt;if(++fn===90){const f=90/fs;if(f<44&&dpr>1){slow++;if(slow>1){dpr=Math.max(1,dpr-.25);size();slow=0}}else slow=0;fs=fn=0}}
+  fs+=dt;if(RP){fs=fn=0}else if(++fn===90){const f=90/fs;if(f<44&&dpr>1){slow++;if(slow>1){dpr=Math.max(1,dpr-.25);size();R.render(scene,cam);slow=0}}else slow=0;fs=fn=0}}
 requestAnimationFrame(frame);
 
 $('binst').onclick=()=>{unlock();snd('ok');install()};
