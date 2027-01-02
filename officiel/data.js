@@ -68,7 +68,7 @@ export const CITIES=[
 // Lieu de l'entraînement : n'apparaît pas dans le circuit (décor dans salle.js)
 export const CENTRE={id:17,n:'',t:"Centre d'entraînement",lvl:0,salle:1,out:'#24432f',court:'#2b3a68',kit:'#36488a',seat:'#2b3a68',led:'#17130f'};
 // Trois catégories par tournoi. coffre = pièces possibles dans le coffre de la finale, lot = contenu affiché
-export const CATS=[{n:'Open',add:0,mul:1,coffre:50,lot:'Accessoire, chaussettes ou 50 pièces'},{n:'Pro',add:.18,mul:1.8,coffre:100,lot:'Haut, bas ou 100 pièces'},{n:'Élite',add:.34,mul:3,coffre:200,lot:'Tenue complète ou 200 pièces'}];
+export const CATS=[{n:'Open',add:0,mul:1,coffre:50,lot:'Accessoire, chaussettes ou 50 pièces'},{n:'Pro',add:.18,mul:1.8,coffre:100,lot:'Haut, bas ou 100 pièces'},{n:'Élite',add:.34,mul:3,coffre:200,lot:'Tenue complète, raquette ou 200 pièces'}];
 
 // Case à côté du score, pendant les matchs. Mettre le logo dans d/ et indiquer img:'d/logo.png' (fond blanc ou transparent, idéal 3 x 2).
 // Pour un logo propre à une ville : ajouter logo:'d/…' dans marque, sur sa ligne dans CITIES. Case masquée si img et vide sont vides.

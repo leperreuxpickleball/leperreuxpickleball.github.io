@@ -262,7 +262,7 @@ function go(pg,a=null,keep){
   // Version développeur : toute la collection des coffres, et le coffre à l'essai
   secrets(){if(!S.tout)return go('shop');T1('Objets secrets');preview([me()]);o.append(lab('Essayer le coffre'),grid('s3',...CATS.map((q,i)=>btn(false,q.n,()=>{const v=CITIES[Math.floor(Math.random()*CITIES.length)];ouvreCoffre(tirer(v.id,i),v.id,()=>go('secrets'))}))));
     const vus=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){vus.unobserve(e.target);e.target.f()}},{root:o,rootMargin:'150px'});
-    for(const c of CITIES){o.append(lab(lieu(c)));const gr=grid('s3 sec');for(const l of lots(c.id)){const b=btn(false,`<div class="vi"></div><span>${nomLot(l)}</span>`,()=>{dialog(`<h2>${nomLot(l)}</h2><p>${{open:'Coffre Open',pro:'Coffre Pro',elite:'Coffre Élite',reserve:'Pas encore dans un coffre'}[l.cat]}</p>`,[['Porter',()=>{porter(l);go('secrets')}],['Fermer',()=>{},1]]);$('db').firstElementChild.after(vueLot(l))}),v=b.firstElementChild;v.f=()=>v.append(vueLot(l,1));vus.observe(v);gr.append(b)}o.append(gr)}},
+    for(const c of CITIES){o.append(lab(lieu(c)));const gr=grid('s3 sec');for(const l of lots(c.id)){const b=btn(false,`<div class="vi"></div><span>${nomLot(l)}</span>`,()=>{dialog(`<h2>${nomLot(l)}</h2><p>${{open:'Coffre Open',pro:'Coffre Pro',elite:'Coffre Élite'}[l.cat]}</p>`,[['Porter',()=>{porter(l);go('secrets')}],['Fermer',()=>{},1]]);$('db').firstElementChild.after(vueLot(l))}),v=b.firstElementChild;v.f=()=>v.append(vueLot(l,1));vus.observe(v);gr.append(b)}o.append(gr)}},
   quest(){T1('Défis');preview([me()]);const J=jour(),O=objectifs(),pr=(t,d,v,n,c,ok,fait,f)=>{const r=el('div','row2',`<span style="flex:1"><b>${t}</b><small>${d}</small>${n?`<div id="xp"><i style="width:${v/n*100}%"></i></div>`:''}</span>`),b=el('button','mini'+(fait?'':' co'),fait?'Pris':c);b.disabled=!ok;if(ok)b.setAttribute('aria-label','Prendre '+c+' pièces');b.onclick=()=>{f();go('quest')};r.append(b);return r};
     o.append(lab('Cadeau du jour'),pr('Cadeau',J.pris?'Revenez demain pour le prochain.':'Il vous attend chaque jour.',0,0,CADEAU,!J.pris,J.pris,()=>{J.pris=true;gagne(CADEAU)}),
       lab('Défis du jour'),...O.map(q=>pr(q.t,`${q.v} sur ${q.n}`,q.v,q.n,q.c,q.ok,q.pris,()=>{J.faits.push(q.j);gagne(q.c)})),el('div','','Trois nouveaux défis chaque jour.'))}};
@@ -293,12 +293,12 @@ const ui={
     dialog(h,[[final?'Ouvrir le coffre':win&&g.cup&&!final?'Match suivant':win||!g.cup?'Continuer':'Rejouer',()=>{if(lot)return ouvreCoffre(lot,g.city,()=>{endMatch();go('tour')});endMatch();if(g.cup&&!final)win?go('cup'):start(g);else go(final?'tour':g.quick?'quick':'hub')}],...(final?[]:[['Menu',()=>{endMatch();go('hub')},1]])]);if(gp>=0){const e=[...$('db').querySelectorAll('p')].find(q=>/gagnez/.test(q.textContent));e?.after(visuel(gp))}if(gk>=0){const e=[...$('db').querySelectorAll('p')].find(q=>/gagnez/.test(q.textContent));e?.after(visuelV({kit:gk}))}}};
 /* ---------- Coffre des finales ---------- */
 // Un lot : {cat, k:'chau|acc|haut|bas|tenue|pad', i} ou {k:'co',n} (pièces). Chaque sorte de lot a la même chance :
-// Open : accessoire, chaussettes ou pièces. Pro : haut, bas ou pièces (une fois sur deux). Élite : tenue complète ou pièces.
+// Open : accessoire, chaussettes ou pièces. Pro : haut, bas ou pièces (une fois sur deux). Élite : tenue complète, raquette ou pièces.
 const TEN=['haut','bas','chau'],RANGS=['open','pro','elite'];
-const lots=v=>[...KITS.flatMap((q,i)=>q.sec&&q.sp===v?[{cat:'open',k:'chau',i},{cat:'pro',k:'haut',i},{cat:'pro',k:'bas',i},{cat:'elite',k:'tenue',i}]:[]),...ACCS.flatMap((q,i)=>q.sec&&q.sp===v?[{cat:'open',k:'acc',i}]:[]),...PADS.flatMap((q,i)=>q.sec&&q.sp===v?[{cat:'reserve',k:'pad',i}]:[])].sort((a,b)=>[...RANGS,'reserve'].indexOf(a.cat)-[...RANGS,'reserve'].indexOf(b.cat));
+const lots=v=>[...KITS.flatMap((q,i)=>q.sec&&q.sp===v?[{cat:'open',k:'chau',i},{cat:'pro',k:'haut',i},{cat:'pro',k:'bas',i},{cat:'elite',k:'tenue',i}]:[]),...ACCS.flatMap((q,i)=>q.sec&&q.sp===v?[{cat:'open',k:'acc',i}]:[]),...PADS.flatMap((q,i)=>q.sec&&q.sp===v?[{cat:'elite',k:'pad',i}]:[])].sort((a,b)=>RANGS.indexOf(a.cat)-RANGS.indexOf(b.cat));
 const aLot=l=>l.k==='pad'?S.own.pads.includes(l.i):l.k==='acc'?S.own.accs.includes(ACCS[l.i].id):l.k==='tenue'?TEN.every(k=>S.own[PIECES[k][0]].includes(l.i)):S.own[PIECES[l.k][0]].includes(l.i);
 function tirer(v,c){const L=lots(v).filter(l=>l.cat===RANGS[c]&&(S.tout||!aLot(l))),pris=a=>a[Math.floor(Math.random()*a.length)],co={k:'co',n:CATS[c].coffre};
-  const sortes=(c===0?[['acc'],['chau']]:c===1?[['haut','bas']]:[['tenue']]).map(t=>L.filter(l=>t.includes(l.k))).filter(a=>a.length);return pris([co,...sortes.map(pris)])}
+  const sortes=(c===0?[['acc'],['chau']]:c===1?[['haut','bas']]:[['tenue'],['pad']]).map(t=>L.filter(l=>t.includes(l.k))).filter(a=>a.length);return pris([co,...sortes.map(pris)])}
 function recevoir(l){if(l.k==='co')S.coins+=l.n;else for(const k of l.k==='tenue'?TEN:[l.k]){const o=k==='pad'?S.own.pads:k==='acc'?S.own.accs:S.own[PIECES[k][0]],x=k==='acc'?ACCS[l.i].id:l.i;if(!o.includes(x))o.push(x)}}
 function porter(l){if(l.k==='acc')S.acc=ACCS[l.i].id;else for(const k of l.k==='tenue'?TEN:[l.k])S[k]=l.i;save()}
 const nomLot=l=>l.k==='co'?`${l.n} pièces`:l.k==='pad'?'Raquette '+PADS[l.i].n:l.k==='acc'?ACCS[l.i].n:l.k==='tenue'?'Tenue complète '+KITS[l.i].n:PIECES[l.k][1]+' '+KITS[l.i].n;
@@ -358,7 +358,7 @@ const gpB=[];function pad(){const g=navigator.getGamepads?.()[0];if(!g||!M||jid!
 
 /* ---------- Caméra et boucle ---------- */
 const cp=new T.Vector3(0,9,22),ct=new T.Vector3(0,1,0),tp=new T.Vector3(),tt=new T.Vector3(),mo=new T.Object3D();let lastT=0,t=0,fs=0,fn=0,slow=0;
-const fete=()=>!!M&&!RP&&M.done&&(M.state==='point'||M.state==='over')&&M.stT>1;
+const fete=()=>!!(M&&!RP&&M.done&&(M.state==='point'||M.state==='over')&&M.stT>1); // toujours vrai ou faux : toggle(x,undefined) ferait clignoter
 function camera(dt){$('hud').classList.toggle('fete',fete());
   const w=innerWidth,h=HT(),a=w/h,port=a<1;let fov=36,k=Math.min(1,dt*4);cam.clearViewOffset();
   if(screen==='match'&&M){

@@ -144,7 +144,7 @@ const gpB=[];function pad(){const g=navigator.getGamepads?.()[0];if(!g||!M||jid!
 
 /* ---------- Caméra et boucle ---------- */
 const cp=new T.Vector3(0,9,22),ct=new T.Vector3(0,1,0),tp=new T.Vector3(),tt=new T.Vector3(),mo=new T.Object3D();let last=0,t=0,fs=0,fn=0,slow=0;
-const fete=()=>!!M&&!RP&&M.done&&(M.state==='point'||M.state==='over')&&M.stT>1;
+const fete=()=>!!(M&&!RP&&M.done&&(M.state==='point'||M.state==='over')&&M.stT>1); // toujours vrai ou faux : toggle(x,undefined) ferait clignoter
 function camera(dt){$('hud').classList.toggle('fete',fete());
   const w=innerWidth,h=HT(),a=w/h,port=a<1;let fov=36,k=Math.min(1,dt*4);cam.clearViewOffset();
   if(screen==='match'&&M){
