@@ -92,7 +92,7 @@ export const CADEAUX=[50,75,100,125,150,200,400];
 export const OBJECTIFS=[['play',3,'Jouer 3 matchs',60],['win',2,'Gagner 2 matchs',80],['dink',2,'Gagner 2 points sur un amorti',70],['smash',1,'Gagner un point au smash',80],['rally',1,'Tenir un échange de 15 frappes',80],['star',1,'Réussir un coup signature',70],['win',3,'Gagner 3 matchs',110]];
 export const BONUS_JOUR=100;
 // Achat de pièces avec de l'argent réel. Prix à valider par le club. url = page de paiement ; sans url, le bouton affiche « Bientôt ». montrer:false cache la rubrique.
-export const ACHATS={montrer:false,packs:[{n:1000,prix:'1,99 €',url:''},{n:3000,prix:'4,99 €',url:''},{n:10000,prix:'7,99 €',url:''}]};
+export const ACHATS={packs:[[1000,'pieces1000'],[3000,'pieces3000'],[10000,'pieces10000']].map(([n,c])=>({n,id:'com.leperreuxpickleball.worldtour.'+c}))};
 
 // Défis : statistique suivie, paliers, récompense du premier palier
 export const QUESTS=[['win','Matchs gagnés',[3,15,50],100],['smash','Points gagnés au smash',[10,50,200],80],['dink','Points gagnés sur un amorti',[10,50,200],80],['rally','Échanges de 15 frappes ou plus',[5,25,100],80],['star','Coups signature réussis',[5,25,100],80],['cup','Tournois gagnés',[1,4,12],200]];

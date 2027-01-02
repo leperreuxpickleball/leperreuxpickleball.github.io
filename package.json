@@ -1,1 +1,24 @@
-{"name":"pickleball-world-tour","version":"1.0.0","private":true,"type":"module","scripts":{"natif":"esbuild natif.src.js --bundle --minify --format=esm --outfile=www/natif.js","sync":"npm run natif && cap sync"},"dependencies":{"@capacitor/android":"^9.2.1","@capacitor/app":"^9.0.3","@capacitor/core":"^9.2.1","@capacitor/ios":"^9.2.1","@capacitor/preferences":"^9.0.3","@capacitor/splash-screen":"^9.0.3"},"devDependencies":{"@capacitor/cli":"^8.7.2","esbuild":"^0.28.2","node":"^24.24.0"}}
+{
+  "name": "pickleball-world-tour",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "natif": "esbuild natif.src.js --bundle --minify --format=esm --external:./main.js --outfile=www/natif.js",
+    "sync": "npm run natif && cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/preferences": "^9.0.3",
+    "@capacitor/splash-screen": "^9.0.3",
+    "@capgo/native-purchases": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "esbuild": "^0.28.2",
+    "node": "^24.24.0"
+  }
+}

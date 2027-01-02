@@ -1,1 +1,28 @@
-{"appId":"com.leperreuxpickleball.worldtour","appName":"Pickleball World Tour","webDir":"www","backgroundColor":"#0b2350","ios":{"contentInset":"never","scrollEnabled":false,"allowsLinkPreview":false},"android":{"allowMixedContent":false},"plugins":{"SplashScreen":{"launchAutoHide":false,"backgroundColor":"#0b2350","showSpinner":false},"SystemBars":{"hidden":true,"insetsHandling":"css"}}}
+{
+  "appId": "com.leperreuxpickleball.worldtour",
+  "appName": "Pickleball World Tour",
+  "webDir": "www",
+  "backgroundColor": "#0b2350",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": false,
+      "backgroundColor": "#0b2350",
+      "showSpinner": false
+    },
+    "SystemBars": {
+      "hidden": true,
+      "insetsHandling": "css"
+    },
+    "NativePurchases": {
+      "autoFinishTransactions": false
+    }
+  }
+}
