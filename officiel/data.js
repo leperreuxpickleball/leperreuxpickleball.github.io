@@ -92,7 +92,7 @@ export const CADEAU=50;
 // Défis du jour : trois par jour, sur des thèmes différents de ceux de la veille. [statistique, [[nombre, texte, pièces],…]]
 export const OBJECTIFS=[['win',[[1,'Gagner un match',50],[2,'Gagner 2 matchs',100],[3,'Gagner 3 matchs',150]]],['smash',[[2,'Gagner 2 points au smash',50],[4,'Gagner 4 points au smash',100],[6,'Gagner 6 points au smash',150]]],['rally',[[1,'Tenir un échange de 15 frappes',50],[2,'Tenir 2 échanges de 15 frappes',100],[3,'Tenir 3 échanges de 15 frappes',150]]],['play',[[2,'Jouer 2 matchs',50],[3,'Jouer 3 matchs',100],[4,'Jouer 4 matchs',150]]],['dink',[[2,'Gagner 2 points sur un amorti',50],[3,'Gagner 3 points sur un amorti',100],[5,'Gagner 5 points sur un amorti',150]]],['star',[[1,'Réussir un coup signature',50],[2,'Réussir 2 coups signature',100],[3,'Réussir 3 coups signature',150]]],['cup',[[1,'Gagner un tournoi',150],[1,'Gagner un tournoi',150],[1,'Gagner un tournoi',150]]]];
 // Achat de pièces avec de l'argent réel. Prix à valider par le club. url = page de paiement ; sans url, le bouton affiche « Bientôt ». montrer:false cache la rubrique.
-export const ACHATS={montrer:true,packs:[{n:1000,prix:'1,99 €',url:''},{n:3000,prix:'4,99 €',url:''},{n:10000,prix:'7,99 €',url:''}]};
+export const ACHATS={montrer:true,packs:[{n:1000,prix:'2,99 €',url:''},{n:3000,prix:'5,99 €',url:''},{n:10000,prix:'7,99 €',url:''}]};
 
 // Défis : statistique suivie, paliers, récompense du premier palier
 
