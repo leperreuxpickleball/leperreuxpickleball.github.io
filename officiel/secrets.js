@@ -24,7 +24,9 @@ export const SERIES=[
   [14,'Tartan','tartan','#8e1a27','#16284f','#f1d9a0','#16284f','#8e1a27','#ffffff','cap'],
   [14,'Garde royale','traits','#c3182a','#15171d','#e8c15a','#15171d','#c3182a','#ffe7a8','visor'],
   [15,'Récif','bulles','#0e7fa8','#ffd36b','#7fe0d8','#0b4f78','#ff8f6b','#ffffff','visor'],
-  [15,'Étoiles du Sud','etoiles','#101f4a','#ffffff','#ffd23a','#101f4a','#ffd23a','#ffffff','band']].map(([sp,n,m,a,b,c,d,s,t,acc],i)=>({sp,sec:1,n,m,a,b,c,d,s,t,acc,i}));
+  [15,'Étoiles du Sud','etoiles','#101f4a','#ffffff','#ffd23a','#101f4a','#ffd23a','#ffffff','band'],
+  [18,'Coucher de soleil','vagues','#5a2a92','#ff8a5c','#ffcf6b','#ff5f8e','#5a2a92','#ffffff','visor'],
+  [18,'Néons du front de mer','grille','#1d1040','#25e6ff','#ff4fc3','#1d1040','#ff4fc3','#25e6ff','cap']].map(([sp,n,m,a,b,c,d,s,t,acc],i)=>({sp,sec:1,n,m,a,b,c,d,s,t,acc,i}));
 // Dessin d'un motif sur toute la surface. Chaque motif se répète sans couture sur 1024 px ; z = taille
 export function motif(x,W,H,m,b,c,z=1){
   const u=64*z,F=k=>{x.fillStyle=k},S=(k,l)=>{x.strokeStyle=k;x.lineWidth=l*z};x.save();x.lineCap='butt';

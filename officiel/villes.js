@@ -1,7 +1,7 @@
 // Ciel, lumière et décor de chaque étape du circuit.
 import * as T from './three.js';
 const day={t:'#3f8fdc',m:'#9bcdf2',h:'#dcecf6',hs:'#dcecff',hg:'#4a5a80',hi:1.7,sc:'#fff1da',si:3.1,sp:[9,16,7]};
-export const SKY={9:day,17:{...day,t:'#6fb2e6',m:'#bfe0f2',h:'#e8f3f4',hs:'#fff3e0',hg:'#6a5a48',hi:1.75,sc:'#fff0d4',si:2.5,sp:[11,14,4]},16:{t:'#03010f',m:'#0f0634',h:'#3a1584',hs:'#9a78ff',hg:'#34199a',hi:1.7,sc:'#a487ff',si:1.6,sp:[6,13,5],night:1,fog:55,far:230,ex:1.1},0:{...day,t:'#5a8fc8',m:'#b9d2e6',h:'#e9eef2',sc:'#fff4e2'},1:{...day,t:'#2f93e6',m:'#8fd0f5',h:'#d9f0f8',si:3.4},
+export const SKY={9:day,17:{...day,t:'#6fb2e6',m:'#bfe0f2',h:'#e8f3f4',hs:'#fff3e0',hg:'#6a5a48',hi:1.75,sc:'#fff0d4',si:2.5,sp:[11,14,4]},18:{t:'#2b1a6e',m:'#d8489a',h:'#ffb067',hs:'#ffb0cf',hg:'#4b2f86',hi:1.8,sc:'#ffb482',si:2.9,sp:[9,11,6],fog:75,far:300},16:{t:'#03010f',m:'#0f0634',h:'#3a1584',hs:'#9a78ff',hg:'#34199a',hi:1.7,sc:'#a487ff',si:1.6,sp:[6,13,5],night:1,fog:55,far:230,ex:1.1},0:{...day,t:'#5a8fc8',m:'#b9d2e6',h:'#e9eef2',sc:'#fff4e2'},1:{...day,t:'#2f93e6',m:'#8fd0f5',h:'#d9f0f8',si:3.4},
   2:{t:'#3a2a80',m:'#e8639c',h:'#ffc08a',hs:'#ffb6d6',hg:'#5a2f78',hi:1.75,sc:'#ffb070',si:3,sp:[-11,9,-6],fog:55,far:190},5:{...day,t:'#3a86d8',m:'#a8d3ef',h:'#f2ecdb',sc:'#ffeac4'},
   4:{t:'#4a90cf',m:'#c9dbe0',h:'#f6dfbd',hs:'#ffeed2',hg:'#9a5a36',hi:1.6,sc:'#ffdca6',si:3.4,sp:[10,13,6]},3:{...day,t:'#3a9ad0',m:'#a9dbe2',h:'#e6f4ea'},
   6:{t:'#050812',m:'#101b3c',h:'#2a3a66',hs:'#a9bcff',hg:'#26304c',hi:1.25,sc:'#f2f5ff',si:3.3,sp:[7,16,5],night:1,fog:60,far:260,ex:1.15},7:{...day,t:'#2c86dc',m:'#8ccaf2',h:'#dbeff6'},
@@ -56,6 +56,15 @@ export function decor(g,th,{L,box,rnd}){
     // cabines de plage colorées
     const cs=['#e8483f','#2f7fd0','#f4c430','#2f9e6a','#f08a2c','#8a55b8','#21a8b4','#e8609a'],w=L('#ffffff');for(let i=0;i<14;i++){const x=-45.5+i*7,c=L(cs[i%8]);box(5,6,5,c,x,5,-31,g);box(1.7,3.4,.15,w,x,3.9,-28.45,g);const k=add(new T.ConeGeometry(4.1,2.6,4),L(cs[(i+3)%8]),x,9.3,-31);k.rotation.y=Math.PI/4;box(5.4,.4,5.4,w,x,8,-31,g)}
     treillis(-20,-72,y=>6*Math.exp(-y/13)+.3,()=>L('#eef2f6'));bosquet(allee(34,5.5,8.5),'#6f9a5a');return}
+  if(C===18){sol('#e7bfa0');mer('#5b3aa6',-44);const lu=(c,o=1)=>new T.MeshBasicMaterial({color:c,fog:false,transparent:o<1,opacity:o});
+    // soleil rétro : dégradé et bandes qui s'élargissent vers l'horizon
+    const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),d=x.createLinearGradient(0,0,0,512);d.addColorStop(0,'#fff0a0');d.addColorStop(.42,'#ffb14e');d.addColorStop(.72,'#ff5f7e');d.addColorStop(1,'#e0329a');x.fillStyle=d;x.beginPath();x.arc(256,256,252,0,7);x.fill();x.globalCompositeOperation='destination-out';for(let i=0;i<7;i++)x.fillRect(0,232+i*40,512,5+i*3.4);
+    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;add(new T.PlaneGeometry(62,62),new T.MeshBasicMaterial({map:t,transparent:true,fog:false,depthWrite:false}),0,33,-135);
+    for(let i=0;i<9;i++){const k=add(new T.PlaneGeometry(26-i*1.7+q(-3,3),.9+i*.25),lu('#ffb36b',.5-i*.03),q(-2,2),.12,-60-i*9);k.rotation.x=-Math.PI/2}
+    // hôtels pastel du front de mer, liserés de néon
+    const P=['#ffd1dc','#bff0ea','#ffe7b8','#d9c8ff','#ffc2a8'],N=['#25e6ff','#ff4fc3','#ffd23a'],B=[];for(const s of[-1,1])for(let i=0;i<7;i++)B.push([s*(21+i*8.2),-37-(i%2)*4,7.4,[9,13,10.5,16,11.5,14,18][i],7,P[(i+(s>0?2:0))%5]]);tours(B,'#ffffff','#6a5aa8',.0);
+    B.forEach(([bx,bz,w,h],i)=>{const m=lu(N[i%3]),z=bz+3.6;for(const y of[h,h*.62])box(w+.3,.28,.28,m,bx,y,z,g);box(.5,h*.55,.5,m,bx,h*.78,z+.1,g);box(1.9,2.6,.9,L('#ffffff'),bx,h+1.1,bz+2.6,g);box(.3,3,.3,m,bx,h+2.2,bz+3.2,g)});
+    palmiers(42);return}
   if(C===9){sol('#5f8f5a');return}
   if(C===0){sol('#7f9a72');const B=[];for(let i=0;i<22;i++)B.push([-60+i*5.7,-44-q(0,6),5.5,q(11,14),7,'#efe6d3']);for(const s of[-1,1])for(let i=0;i<8;i++)B.push([s*q(34,40),-30+i*8,8,q(11,14),7.6,'#ece2cd']);tours(B,'#efe7d6','#6b7a8c');const rf=L('#56606e');for(const b of B)box(b[2],1.3,b[4]*.9,rf,b[0],b[3]+.6,b[1],g);
     // grande tour de fer
