@@ -33,6 +33,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 24}
       - run: npm ci && npm run sync
+      - run: sudo xcode-select -s /Applications/Xcode_26.3.app && xcodebuild -version
       - run: |
           printf '%s' "$P8" > "$RUNNER_TEMP/k.p8"
           A="-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/k.p8 -authenticationKeyID $KEY_ID -authenticationKeyIssuerID $ISSUER"
