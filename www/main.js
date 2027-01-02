@@ -33,7 +33,7 @@ const accO=id=>{const q=ACCS.find(q=>q.id===id);return q?.t?{acc:q.t,accC:q.c}:{
 // Tenue portée : q remplace une pièce, ou toutes avec q.kit
 const tenue=(q={})=>{const h=KITS[q.kit??q.haut??S.haut],b=KITS[q.kit??q.bas??S.bas];return{a:h.a,b:h.b,c:h.c,t:h.t,m:h.m,bm:b.m,d:b.d,e:b.b,f:b.c,s:KITS[q.kit??q.chau??S.chau].s}};
 SHOES.forEach((s,i)=>{if(!s.prix&&!S.own.shoes.includes(i))S.own.shoes.push(i)});if(!SHOES[S.shoe])S.shoe=0;
-const save=()=>{try{localStorage.setItem('pwt-3',JSON.stringify(S))}catch{}};
+const save=()=>{S.vu=Date.now();try{localStorage.setItem('pwt-3',JSON.stringify(S))}catch{}};
 // Joueurs créés par l'utilisateur : 100 = joueuse, 101 = joueur
 const MINE=[['f',100,'Ma joueuse','skirt'],['m',101,'Mon joueur','short']].map(([sex,id,first,bot])=>({id,sex,first,top:'tee',bot,c:'#2a63d8',d:'Votre création.',get name(){return S.mine[sex].first},get pays(){return S.mine[sex].pays},get gauche(){return!!S.mine[sex].gauche},get look(){return S.mine[sex]}}));
 let MP={};try{MP=JSON.parse(localStorage.getItem('pwt-faces')||'{}')}catch{}
@@ -117,7 +117,7 @@ const btn=(on,html,f,c='')=>{const b=el('button','k '+c,html);b.setAttribute('ar
 const grid=(c,...k)=>{const d=el('div','cards '+c);d.append(...k);return d},lab=t=>el('div','lab',t);
 const seg=(list,cur,f)=>grid(list.length>2?'s3':'two',...list.map(([i,n])=>btn(cur===i,n,()=>{f(i);save();go(page,arg)})));
 const face=id=>`<img src="${MP[id]||`d/face${who(id).look?who(id).look.face:id}.webp`}" alt="">`,coins=n=>`<span class="co">${n}</span>`;
-function buy(price,f){if(S.coins<price){snd('back');dialog(`<h2>Il manque ${price-S.coins} pièces</h2><p>Gagnez des matchs, prenez le cadeau du jour et relevez les défis.</p>`,[['Obtenir des pièces',()=>go('pieces')],['Fermer',()=>{},1]]);return}S.coins-=price;f();save();snd('fanfare',.6);go(page,arg)}
+function buy(price,f){if(S.coins<price){snd('back');dialog(`<h2>Il manque ${price-S.coins} pièces</h2><p>Prenez le cadeau du jour et relevez les défis.</p>`,[['Obtenir des pièces',()=>go('pieces')],['Fermer',()=>{},1]]);return}S.coins-=price;f();save();snd('fanfare',.6);go(page,arg)}
 // Objet à gagner : on rappelle comment, ou on le débloque avec des pièces
 // Fiche d'une raquette : grand visuel, caractéristiques, prix
 const barres=q=>`<div class="bar">Vitesse<i style="--v:${q.pow*100}%"></i>Contrôle<i style="--v:${q.ctl*100}%"></i>Tolérance<i style="--v:${q.rea*100}%"></i></div>`;
@@ -182,7 +182,9 @@ function go(pg,a=null,keep){
     if(S.mode!=='s'){const l=mates(S.mode);o.append(lab('Partenaire'),grid('two',...l.map(p=>btn(mate(S.mode)===p,`${face(p.id)}<span>${p.first}<b>${p.name} ${fl(p.pays)}</b></span>`,()=>{S.mate=p.id;save();go('city',a)},'pic'))))}
     o.append(lab('Longueur des matchs'),seg([[5,'5 points'],[7,'7 points'],[11,'11 points']],S.pts,v=>S.pts=v));
     const tr=[...PADS,...KITS].filter(x=>x.win===c.id).map(x=>x.n);if(!won(0))o.append(el('div','row2',`<span><small>À gagner</small><b>${tr.join(' et ')}</b></span>`));
-    next(S.cup?'Abandonner l’autre tournoi et jouer':'Commencer le tournoi',()=>{S.cup={city:c.id,cat:S.cat,mode:S.mode,round:0};save();go('cup')})},
+    const px=S.tout?0:CATS[S.cat].prix,entre=()=>{if(S.coins<px)return buy(px);S.coins-=px;S.cup={city:c.id,cat:S.cat,mode:S.mode,round:0};save();go('cup')};
+    o.append(el('div','','Match perdu : vous le rejouez sans repayer. Si vous quittez le jeu plus de 10 minutes, le tournoi s’arrête et la participation est à repayer.'),el('div','',CATS[S.cat].chance),el('div','','Un objet déjà gagné n’est plus dans le coffre.'));
+    next(px?`Participer : ${px} pièces`:'Commencer le tournoi',()=>S.cup&&S.coins>=px?dialog('<h2>Tournoi en cours</h2><p>En commencer un autre abandonne votre tournoi.</p>',[['Commencer l’autre',entre],['Garder le tournoi',()=>go('cup'),1]]):entre())},
   cup(){const k=S.cup,c=city(k.city);T1('');$('sh').innerHTML=lieu(c);o.append(lab(`${c.t}, catégorie ${CATS[k.cat].n}, ${MODES.find(m=>m[0]===k.mode)[1].toLowerCase()}, matchs en ${S.pts} points`));setCity(c.id);preview(k.mode==='s'?[me()]:[me(),mate(k.mode)]);
     bracket(k.city,k.mode).forEach((e,i)=>o.append(el('div','rd '+(i<k.round?'ok':i===k.round?'now':''),`<b>${ROUNDS[i]}</b><span class="f">${e.ids.map(face).join('')}<span>${e.names.map((n,j)=>`<span class="nm">${fl(e.club?'fr':who(e.ids[j]).pays)}${n}</span>`).join(' ')}</span></span><span>${i<k.round?'Gagné':i===k.round?'À jouer':''}</span>`)));
     next('Jouer le match',()=>start({city:k.city,cat:k.cat,mode:k.mode,round:k.round,cup:true}))},
@@ -191,7 +193,7 @@ function go(pg,a=null,keep){
     next('Jouer',()=>start({city:q.city,cat:q.cat,mode:q.mode,round:Math.floor(Math.random()*4),quick:true}))},
   me(){T1('Mon joueur');preview([me()]);const tb=$('tabs');tb.hidden=false;tb.replaceChildren(...[['Joueur',0],['Tenue',1],['Chaussures',4],['Raquette',2],['Progrès',3]].map(([n,i])=>{const b=el('button','',n);b.setAttribute('role','tab');b.setAttribute('aria-selected',tab===i);b.onclick=()=>{snd('nav',.6);if(pv[0]&&(i===4)!==(tab===4))pv[0].yaw=pvYaw=i===4?.75:.25;tab=i;brand=null;go('me')};return b}));
     const re=()=>{save();go('me')};
-    const pick=id=>{if(S.me===id)return;const f=()=>{S.cup=null;S.me=id;re()};S.cup?dialog('<h2>Tournoi en cours</h2><p>Changer de joueur abandonne votre tournoi.</p>',[['Changer',f],['Garder le tournoi',()=>{},1]]):f()};
+    const pick=id=>{if(S.me===id)return;const f=()=>{S.cup=null;S.me=id;re()};S.cup?dialog('<h2>Tournoi en cours</h2><p>Changer de joueur abandonne votre tournoi. Il faudra repayer la participation.</p>',[['Changer',f],['Garder le tournoi',()=>{},1]]):f()};
     if(tab===0){const nom=p=>btn(S.me===p.id,`${face(p.id)}<span>${p.first}<b>${p.name} ${fl(p.pays)}</b></span>`,()=>pick(p.id),'pic');
       o.append(lab('Mes créations'),grid('two',...MINE.map(nom)));const ed=el('div','two cards');for(const p of MINE){const b=el('button','mini','Modifier '+(p.sex==='f'?'la joueuse':'le joueur'));b.style.whiteSpace='normal';b.onclick=()=>{snd('nav',.6);ltab=0;pvYaw=.1;go('look',p.sex)};ed.append(b)}o.append(ed,
       lab('Ou jouer avec un champion'),grid('two',...CAST.map(p=>{const w=S.own.cast.includes(p.id);return btn(S.me===p.id,`${face(p.id)}<span>${p.first}<b>${p.name} ${fl(p.pays)}</b>${w?'':`<small class="co">${p.price}</small>`}</span>`,()=>{if(w)pick(p.id);else dialog(`<h2>${p.first} ${p.name}</h2><p>${p.d}</p><p class="co">${p.price} pièces</p>`,[['Recruter',()=>buy(p.price,()=>S.own.cast.push(p.id))],['Fermer',()=>{},1]])},'pic'+(w?'':' no'))})))}
@@ -265,7 +267,7 @@ function go(pg,a=null,keep){
     for(const q of ACCS)if(q.price)rv(q.n,'Assorti à votre tenue',q.price,{acc:q.id},()=>ficheAcc(q),S.own.accs.includes(q.id));{const i=LENS.findIndex((_,i)=>!S.own.luns.includes(i));if(i>=0)rv('Lunettes','Neuf couleurs de verres',LENS[i].price,{lens:i},()=>{tab=1;go('me');requestAnimationFrame(()=>[...document.querySelectorAll('#opts .lab')].find(e=>/Lunettes|glasses/i.test(e.textContent))?.scrollIntoView())})};
     o.append(lab('Joueurs'));for(const q of CAST)if(q.price)row(q.first+' '+q.name,q.d,q.price,S.own.cast.includes(q.id),()=>S.own.cast.push(q.id),`<img src="d/face${q.id}.webp" alt="" width="44" height="52" style="object-fit:cover;object-position:50% 0;background:#bfe0f7">`)},
   quest(){T1('Défis');preview([me()]);const J=jour(),O=objectifs(),pr=(t,d,v,n,c,ok,fait,f)=>{const r=el('div','row2',`<span style="flex:1"><b>${t}</b><small>${d}</small>${n?`<div id="xp"><i style="width:${v/n*100}%"></i></div>`:''}</span>`),b=el('button','mini'+(fait?'':' co'),fait?'Pris':c);b.disabled=!ok;if(ok)b.setAttribute('aria-label','Prendre '+c+' pièces');b.onclick=()=>{f();go('quest')};r.append(b);return r};
-    o.append(lab('Cadeau du jour'),pr('Cadeau',J.pris?'Revenez demain pour le prochain.':'Il vous attend chaque jour.',0,0,CADEAU,!J.pris,J.pris,()=>{J.pris=true;gagne(CADEAU)}),
+    o.append(lab('Cadeau du jour'),pr('Cadeau',J.pris?'Revenez demain pour le prochain.':'À prendre aujourd’hui, sinon il est perdu.',0,0,CADEAU,!J.pris,J.pris,()=>{J.pris=true;gagne(CADEAU)}),
       lab('Défis du jour'),...O.map(q=>pr(q.t,`${q.v} sur ${q.n}`,q.v,q.n,q.c,q.ok,q.pris,()=>{J.faits.push(q.j);gagne(q.c)})),el('div','','Trois nouveaux défis chaque jour.'))}};
   P[pg]();o.scrollTop=y}
 // Installation : bouton direct sur Android, marche à suivre sur iPhone
@@ -273,8 +275,14 @@ let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst
 const droid=/Android/.test(navigator.userAgent),ios=/iPhone|iPad|iPod/.test(navigator.userAgent),hosted=!/claude/.test(location.hostname+document.referrer),canInstall=()=>false;
 function install(){if(inst){inst.prompt();return}if(!ios)return dialog('<h2>Installer sur Android</h2><p>1. Dans Chrome, touchez les trois points en haut à droite.</p><p>2. Choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p>',[['Compris',()=>{}]]);dialog('<h2>Installer sur iPhone</h2><p>1. Dans Safari, touchez Partager (le carré avec une flèche). S’il est caché, touchez d’abord « … ».</p><p>2. Choisissez « Sur l’écran d’accueil ».</p><p>3. Touchez « Ajouter ».</p>',[['Compris',()=>{}]])}
 const BACK={city:'tour',cup:'hub',code:'compte'};$('sback').onclick=()=>{snd('back');if(page==='pays')return go('look',arg);if(page==='compte')return home();if(page==='prive'||page==='credits')return go('hub');if(page==='me'&&tab===2&&brand){brand=null;return go('me')}go(BACK[page]||'hub')};
+/* Cadeau du jour : à prendre en ouvrant le jeu, jamais cumulé. Tournoi : arrêté si le jeu est resté fermé plus de 10 minutes. */
+let arrete=!1;
+function absence(){if(S.cup&&S.vu&&Date.now()-S.vu>6e5){S.cup=null;arrete=!0;save();return!0}return!1}
+function accueil(){const k=()=>{const J=jour();if(!J.pris)dialog(`<h2>Cadeau du jour</h2><div class="gain"><span class="co">+${CADEAU}</span></div><p>Revenez chaque jour : un cadeau non pris est perdu.</p>`,[[`Prendre ${CADEAU} pièces`,()=>{J.pris=true;gagne(CADEAU);go('hub')}]])};
+  if(arrete){arrete=!1;dialog('<h2>Tournoi arrêté</h2><p>Vous avez quitté le jeu pendant votre tournoi. Pour le refaire, une nouvelle participation est nécessaire.</p>',[['Continuer',k]])}else k()}
+absence();setInterval(()=>{if(!document.hidden&&S.cup)save()},6e4);
 function home(){screen='title';clearPv();show(false);$('setup').hidden=$('hud').hidden=$('dlg').hidden=true;$('title').hidden=false;$('load').hidden=true;$('bplay').hidden=false;$('binst').hidden=!canInstall();music('m_menu')}
-$('bplay').onclick=()=>{unlock();snd('ok');if(INSCRIPTION.active&&!S.compte)return go('compte');full();go('hub')};
+$('bplay').onclick=()=>{unlock();snd('ok');if(INSCRIPTION.active&&!S.compte)return go('compte');full();go('hub');accueil()};
 function full(){return;if(matchMedia('(pointer:coarse)').matches)document.documentElement.requestFullscreen?.({navigationUI:'hide'}).catch(()=>{})}
 
 /* ---------- Match ---------- */
@@ -343,7 +351,7 @@ self.PWT_crediter=(id,tx,q)=>{const p=ACHATS.packs.find(p=>p.id===id);if(!p)retu
 function reglages(){dialog('<h2>Réglages</h2>',M?[['Reprendre',()=>{fin();paused=false}],['Retour',()=>{fin();menuPause()},1]]:[['Fermer',()=>{}]]);const D=$('dlg'),h=$('db').firstElementChild,fin=()=>D.classList.remove('clair');if(M)D.classList.add('clair');const bs=[...D.querySelectorAll('.go')],li=el('div','cards two');if(M){li.append(bs[1],bs[0]);$('db').append(li)}
   const choix=(l,k,f)=>{const g=grid('s3',...l.map(([i,n])=>{const b=btn(S[k]===i,n,()=>{S[k]=i;f?.();save();[...g.children].forEach((c,j)=>c.setAttribute('aria-pressed',l[j][0]===i))});return b}));return g},ex=el('div','',AIDES[S.aide-1][2]);
   h.after(lab('Aide au déplacement'),choix(AIDES,'aide',()=>{if(M)M.aide=S.aide;ex.textContent=AIDES[S.aide-1][2]}),ex,lab('Caméra'),choix(VUES,'vue'),lab('Langue'),drapeaux(snd),lab('Musique'),choix([[true,'Avec'],[false,'Sans']],'mus',volumes),lab('Bruitages : balle, public'),choix([[true,'Avec'],[false,'Sans']],'fx',volumes));if(!M){const l=el('div','liens');for(const [n,p] of[['Confidentialité','prive'],['Crédits','credits']]){const b=el('button','lien',n);b.onclick=()=>{$('dlg').hidden=true;snd('nav',.6);go(p)};l.append(b)}$('db').append(l)}}
-$('bp').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();AC?.suspend?.()}else AC?.resume?.()});
+$('bp').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden){save();pause();AC?.suspend?.()}else{AC?.resume?.();if(screen==='setup'){if(absence()||page==='hub'&&!jour().pris){go('hub');if($('dlg').hidden)accueil()}}}});
 $('rep').addEventListener('pointerdown',()=>{if(RP)RP.t=1e9});
 
 /* ---------- Commandes ---------- */
