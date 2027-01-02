@@ -35,6 +35,8 @@ jobs:
           sleep 120
           xcrun simctl io $U screenshot ecran.png && echo PHOTO
           xcrun simctl spawn $U launchctl list | grep worldtour && echo EN_MARCHE || echo ARRETEE
+          sips -Z 620 -s format jpeg -s formatOptions 55 ecran.png --out p.jpg >/dev/null
+          echo IMAGE_DEBUT; base64 -i p.jpg -b 180; echo IMAGE_FIN
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: ecran-iphone, path: ecran.png}
