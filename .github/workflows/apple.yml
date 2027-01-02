@@ -1,0 +1,36 @@
+# Fabrique la version iPhone signée et l'envoie dans TestFlight. Se lance avec une étiquette « iphone-N ». Rien ne part à la validation : c'est Johnathan qui soumet.
+name: Envoi TestFlight
+on: {push: {tags: ['iphone-*']}}
+permissions: {contents: read}
+env:
+  KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+  ISSUER: ${{ secrets.APPLE_ISSUER_ID }}
+jobs:
+  cle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node outils/apple.mjs
+        env: {P8: "${{ secrets.APPLE_CLE_P8 }}"}
+  iphone:
+    needs: cle
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: npm ci && npm run sync
+      - run: sudo xcode-select -s /Applications/Xcode_26.3.app && xcodebuild -version
+      - name: Fabriquer
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO archive | tail -40
+        shell: bash -eo pipefail {0}
+      - run: node outils/apple.mjs
+        env: {P8: "${{ secrets.APPLE_CLE_P8 }}"}
+      - name: Signer et envoyer
+        run: |
+          cat > "$RUNNER_TEMP/o.plist" <<P
+          <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>signingStyle</key><string>automatic</string><key>manageAppVersionAndBuildNumber</key><false/><key>teamID</key><string>$TEAM</string></dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/o.plist" -exportPath "$RUNNER_TEMP/out" -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/k.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" && echo ENVOI_REUSSI
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/k.p8"

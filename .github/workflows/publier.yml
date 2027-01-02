@@ -1,9 +1,8 @@
 # Fabrique les versions signées. Lancement à la main uniquement. L'envoi à la validation se fait ensuite dans les consoles Apple et Google.
 name: Version stores
-on: {workflow_dispatch: {inputs: {cible: {type: choice, options: [les deux, android, iphone], default: les deux}}}}
+on: {workflow_dispatch: {inputs: {cible: {type: choice, options: [android], default: android}}}}
 jobs:
   android:
-    if: inputs.cible != 'iphone'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,26 +20,3 @@ jobs:
           PWT_BUILD: ${{ github.run_number }}
       - uses: actions/upload-artifact@v4
         with: {name: google-play, path: android/app/build/outputs/bundle/release/*.aab}
-  iphone:
-    if: inputs.cible != 'android'
-    runs-on: macos-15-intel
-    env:
-      KEY_ID: ${{ secrets.APPLE_KEY_ID }}
-      ISSUER: ${{ secrets.APPLE_ISSUER_ID }}
-      TEAM: ${{ secrets.APPLE_TEAM_ID }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 24}
-      - run: npm ci && npm run sync
-      - run: sudo xcode-select -s /Applications/Xcode_26.3.app && xcodebuild -version
-      - run: |
-          printf '%s' "$P8" > "$RUNNER_TEMP/k.p8"
-          A="-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/k.p8 -authenticationKeyID $KEY_ID -authenticationKeyIssuerID $ISSUER"
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" DEVELOPMENT_TEAM="$TEAM" CURRENT_PROJECT_VERSION=${{ github.run_number }} $A archive
-          cat > "$RUNNER_TEMP/o.plist" <<P
-          <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>$TEAM</string></dict></plist>
-          P
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/o.plist" -exportPath "$RUNNER_TEMP/out" $A
-        env:
-          P8: ${{ secrets.APPLE_CLE_P8 }}
