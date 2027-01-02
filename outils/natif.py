@@ -27,7 +27,7 @@ ed(P+'values/styles.xml',[('<item name="android:background">@drawable/splash</it
 # Le jeu n'utilise pas Internet, mais la vue web de Capacitor demande cette permission
 g=open('android/app/build.gradle').read()
 if 'PWT_KEYSTORE' not in g:
-    g=g.replace('versionCode 1','versionCode (System.getenv("PWT_BUILD") ?: "1").toInteger()').replace('versionName "1.0"','versionName "1.0.0"')
+    g=g.replace('versionCode 1','versionCode = (System.getenv("PWT_BUILD") ?: "1").toInteger()').replace('versionName "1.0"','versionName "1.0.0"')
     g=g.replace('    buildTypes {\n        release {','''    signingConfigs {
         release {
             if (System.getenv("PWT_KEYSTORE")) {
