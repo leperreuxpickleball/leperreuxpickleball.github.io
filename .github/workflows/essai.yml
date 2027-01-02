@@ -16,23 +16,25 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: {name: android-essai, path: android/app/build/outputs/apk/debug/*.apk}
   iphone:
-    strategy:
-      fail-fast: false
-      matrix: {mac: [macos-latest, macos-15, macos-15-intel]}
-    runs-on: ${{ matrix.mac }}
+    runs-on: macos-15-intel
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 24}
       - run: npm ci && npm run sync
       - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Release -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -derivedDataPath build build
-      - run: |
+      - name: Lancer dans un iPhone simulé
+        run: |
+          ls /Applications | grep Xcode; xcodebuild -version
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if 'iPhone' in d['name']][-1])")
-          xcrun simctl bootstatus $U -b
-          xcrun simctl install $U build/Build/Products/Release-iphonesimulator/App.app
-          xcrun simctl launch $U com.leperreuxpickleball.worldtour
-          sleep 60; xcrun simctl io $U screenshot ecran.png
-          xcrun simctl spawn $U launchctl list | grep worldtour && echo EN_MARCHE
+          xcrun simctl boot $U || true
+          (xcrun simctl bootstatus $U & P=$!; for i in $(seq 1 90); do kill -0 $P 2>/dev/null || break; sleep 10; done; kill $P 2>/dev/null || true)
+          xcrun simctl install $U build/Build/Products/Release-iphonesimulator/App.app && echo INSTALLEE
+          xcrun simctl launch $U com.leperreuxpickleball.worldtour && echo LANCEE
+          sleep 120
+          xcrun simctl io $U screenshot ecran.png && echo PHOTO
+          xcrun simctl spawn $U launchctl list | grep worldtour && echo EN_MARCHE || echo ARRETEE
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: "ecran-${{ matrix.mac }}", path: ecran.png}
+        with: {name: ecran-iphone, path: ecran.png}

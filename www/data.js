@@ -67,8 +67,8 @@ export const CITIES=[
   {id:15,n:'Melbourne',p:'au',pays:'Australie',t:'Melbourne World Finals',d:'La grande finale du circuit, au bord de la plage.',lvl:0.72,out:'#2a6fb5',court:'#1b4f92',kit:'#123a72',seat:'#3f9ae0',led:'#0f2c55'}];
 // Lieu de l'entraînement : n'apparaît pas dans le circuit (décor dans salle.js)
 export const CENTRE={id:17,n:'',t:"Centre d'entraînement",lvl:0,salle:1,out:'#24432f',court:'#2b3a68',kit:'#36488a',seat:'#2b3a68',led:'#17130f'};
-// Trois catégories par tournoi. prix = pièces versées à chaque tournoi gagné, autant de fois qu'on le gagne
-export const CATS=[{n:'Open',add:0,mul:1,prix:250},{n:'Pro',add:.18,mul:1.8,prix:500},{n:'Élite',add:.34,mul:3,prix:1000}];
+// Trois catégories par tournoi. coffre = pièces possibles dans le coffre de la finale, lot = contenu affiché
+export const CATS=[{n:'Open',add:0,mul:1,coffre:50,lot:'Accessoire, chaussettes ou 50 pièces'},{n:'Pro',add:.18,mul:1.8,coffre:100,lot:'Haut, bas ou 100 pièces'},{n:'Élite',add:.34,mul:3,coffre:200,lot:'Tenue complète ou 200 pièces'}];
 
 // Case à côté du score, pendant les matchs. Mettre le logo dans d/ et indiquer img:'d/logo.png' (fond blanc ou transparent, idéal 3 x 2).
 // Pour un logo propre à une ville : ajouter logo:'d/…' dans marque, sur sa ligne dans CITIES. Case masquée si img et vide sont vides.
@@ -85,22 +85,20 @@ export const SPONSORS=[];
 export const CONTACT='leperreuxpickleballclub@gmail.com';
 
 // Pièces. Tout se gagne en jouant ; les pièces permettent d'aller plus vite.
-export const PRIX={haut:200,bas:200,chau:100,ville:1500,match:10}; // match = pièces gagnées à chaque match de tournoi remporté, finale comprise
+export const PRIX={haut:200,bas:200,chau:100,ville:1500};
 // Cadeau de chaque jour, du 1er au 7e jour d'affilée, puis on recommence
-export const CADEAUX=[50,75,100,125,150,200,400];
-// Objectifs du jour : trois par jour. [statistique, nombre, texte, pièces]
-export const OBJECTIFS=[['play',3,'Jouer 3 matchs',60],['win',2,'Gagner 2 matchs',80],['dink',2,'Gagner 2 points sur un amorti',70],['smash',1,'Gagner un point au smash',80],['rally',1,'Tenir un échange de 15 frappes',80],['star',1,'Réussir un coup signature',70],['win',3,'Gagner 3 matchs',110]];
-export const BONUS_JOUR=100;
+export const CADEAU=50;
+// Défis du jour : trois par jour, sur des thèmes différents de ceux de la veille. [statistique, [[nombre, texte, pièces],…]]
+export const OBJECTIFS=[['win',[[1,'Gagner un match',50],[2,'Gagner 2 matchs',100],[3,'Gagner 3 matchs',150]]],['smash',[[2,'Gagner 2 points au smash',50],[4,'Gagner 4 points au smash',100],[6,'Gagner 6 points au smash',150]]],['rally',[[1,'Tenir un échange de 15 frappes',50],[2,'Tenir 2 échanges de 15 frappes',100],[3,'Tenir 3 échanges de 15 frappes',150]]],['play',[[2,'Jouer 2 matchs',50],[3,'Jouer 3 matchs',100],[4,'Jouer 4 matchs',150]]],['dink',[[2,'Gagner 2 points sur un amorti',50],[3,'Gagner 3 points sur un amorti',100],[5,'Gagner 5 points sur un amorti',150]]],['star',[[1,'Réussir un coup signature',50],[2,'Réussir 2 coups signature',100],[3,'Réussir 3 coups signature',150]]],['cup',[[1,'Gagner un tournoi',150],[1,'Gagner un tournoi',150],[1,'Gagner un tournoi',150]]]];
 // Achat de pièces avec de l'argent réel. Prix à valider par le club. url = page de paiement ; sans url, le bouton affiche « Bientôt ». montrer:false cache la rubrique.
 export const ACHATS={packs:[[1000,'pieces1000'],[3000,'pieces3000'],[10000,'pieces10000']].map(([n,c])=>({n,id:'com.leperreuxpickleball.worldtour.'+c}))};
 
 // Défis : statistique suivie, paliers, récompense du premier palier
-export const QUESTS=[['win','Matchs gagnés',[3,15,50],100],['smash','Points gagnés au smash',[10,50,200],80],['dink','Points gagnés sur un amorti',[10,50,200],80],['rally','Échanges de 15 frappes ou plus',[5,25,100],80],['star','Coups signature réussis',[5,25,100],80],['cup','Tournois gagnés',[1,4,12],200]];
 
 // Inscription. Tant que service est vide, les écrans fonctionnent en aperçu : rien n'est envoyé ni enregistré ailleurs que sur le téléphone, et l'e-mail n'est pas gardé.
 // active : false = jeu sans inscription. À passer à true avec la future rubrique en ligne.
 export const INSCRIPTION={active:false,service:''};
 // Objets secrets, rangés après tous les autres. Les sauvegardes retiennent le rang : un nouvel objet ordinaire s'ajoute donc APRÈS cette boucle, avec KITS.push ou PADS.push
 for(const q of SERIES){KITS.push({...q,win:undefined});
-  PADS.push({m:'pwt',sec:1,sp:q.sp,n:q.n,mm:q.i%2?14:16,motif:'sec',q,st:q.i%2?'Force':'Contrôle',pow:q.i%2?.95:.75,ctl:q.i%2?.75:.95,rea:.78,d:'Pièce de collection, trouvée dans un coffre Élite.'});
+  PADS.push({m:'pwt',sec:1,sp:q.sp,n:q.n,mm:q.i%2?14:16,motif:'sec',q,st:q.i%2?'Force':'Contrôle',pow:q.i%2?.95:.75,ctl:q.i%2?.75:.95,rea:.78,d:'Pièce de collection, aux couleurs du tournoi.'});
   ACCS.push({id:'x'+q.i,sec:1,sp:q.sp,t:q.acc,c:q.acc==='cap'?q.a:q.b,n:({cap:'Casquette',visor:'Visière',band:'Bandeau'})[q.acc]+' '+q.n})}

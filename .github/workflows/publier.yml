@@ -23,7 +23,7 @@ jobs:
         with: {name: google-play, path: android/app/build/outputs/bundle/release/*.aab}
   iphone:
     if: inputs.cible != 'android'
-    runs-on: macos-26
+    runs-on: macos-15-intel
     env:
       KEY_ID: ${{ secrets.APPLE_KEY_ID }}
       ISSUER: ${{ secrets.APPLE_ISSUER_ID }}
