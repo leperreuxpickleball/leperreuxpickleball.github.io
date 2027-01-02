@@ -1,6 +1,6 @@
-# Fabrique la version iPhone signée et l'envoie dans TestFlight. Se lance avec une étiquette « iphone-N ». Rien ne part à la validation : c'est Johnathan qui soumet.
+# Fabrique la version iPhone signée et l'envoie dans TestFlight. Se lance quand outils/envoi-apple.txt change. Rien ne part à la validation : c'est Johnathan qui soumet.
 name: Envoi TestFlight
-on: {push: {tags: ['iphone-*']}}
+on: {push: {branches: [application], paths: [outils/envoi-apple.txt]}}
 permissions: {contents: read}
 env:
   KEY_ID: ${{ secrets.APPLE_KEY_ID }}
