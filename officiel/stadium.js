@@ -38,7 +38,7 @@ export async function stadium(scene,th,ledArt){
    const w=new T.Mesh(new T.BoxGeometry(6.7,glow?.075:.055,.03,12,1,1),glow?new T.MeshBasicMaterial({color:FLUO.vert}):L('#ffffff'));const a=w.geometry.attributes.position;for(let i=0;i<a.count;i++)a.setY(i,a.getY(i)+netH(a.getX(i))-.0275);g.add(w);w.castShadow=true;
    box(.05,.84,.02,L('#ffffff'),0,.42,0,g);for(const s of[-1,1]){const b=box(.22,1.02,.3,L('#10182e'),s*3.5,.51,0,g);b.castShadow=true;const e=L('#eef3fa');e.userData.keep=true;const q=box(.15,.2,.01,e,s*3.5,.72,.156,g);if(s>0)poteau.push(b,q)}}
   // panneaux LED
-  const leds=[],lm=(rep,sp)=>{const t=sp&&ledArt?new T.CanvasTexture(ledArt):led.clone();t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.repeat.set(rep,1);t.needsUpdate=true;leds.push(t);return new T.MeshBasicMaterial({map:t})};
+  const leds=[],lm=(rep,sp)=>{const t=ledArt?new T.CanvasTexture(ledArt):led.clone();t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.repeat.set(rep,1);t.needsUpdate=true;leds.push(t);return new T.MeshBasicMaterial({map:t})};
   const wall=(w,x0,z0,r,sp)=>{const m=new T.Mesh(new T.PlaneGeometry(w,.78),lm(w/6.3,sp));m.position.set(x0,.5,z0);m.rotation.y=r;g.add(m);const b=box(w,.95,.2,L(C.deep),x0,.47,z0,g);b.rotation.y=r;b.position.x-=Math.sin(r)*.12;b.position.z-=Math.cos(r)*.12;const top=box(w,.05,.26,L('#ffffff'),b.position.x,.97,b.position.z,g);top.rotation.y=r};
   if(!ferme){wall(14.6,0,-10.6,0);wall(23,-7.3,.9,Math.PI/2,1);wall(23,7.3,.9,-Math.PI/2)}
   // gradins et public
