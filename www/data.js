@@ -56,7 +56,7 @@ export const CITIES=[
   {id:0,n:'Paris',p:'fr',pays:'France',t:'Open de Paris',d:'Au pied de la grande tour, public connaisseur.',lvl:.18,libre:1,out:'#9c3b33',court:'#2c56a8',kit:'#20407f',seat:'#2b6fd0',led:'#16244e'},
   // Tournoi spécial, sans ville : glow = le stade de nuit en lumière noire (glow.js)
   {id:16,n:'GLOW',t:'Tournoi GLOW',d:'La nuit, en lumière noire : lignes, balle et tenues fluo.',lvl:.3,glow:1,out:'#0d0728',court:'#140a38',kit:'#1c0e4c',seat:'#3a22a0',led:'#0b0524'},
-  {id:18,n:'Sunset Beach',t:'Sunset Beach Open',d:'Soleil rétro, palmiers et néons au bord de l’océan.',lvl:.33,out:'#4a2a86',court:'#12a5ad',kit:'#ff6f61',seat:'#ff8fb8',led:'#1d1040'},
+  {id:18,n:'Beach City',t:'Beach City Open',d:'Soleil rétro, palmiers et néons au bord de l’océan.',lvl:.33,out:'#4a2a86',court:'#12a5ad',kit:'#ff6f61',seat:'#ff8fb8',led:'#1d1040'},
   {id:2,n:'Miami',p:'us',pays:'États-Unis',t:'Miami Sunset Slam',d:'Néons, océan et coucher de soleil rose.',lvl:.36,out:'#5a1f78',court:'#e0558e',kit:'#b0307a',seat:'#e0558e',led:'#3a1450'},
   {id:3,n:'Da Nang',p:'vn',pays:'Vietnam',t:'Da Nang Dragon Cup',d:'Entre la plage et le pont du dragon.',lvl:0.40,out:'#1f8f88',court:'#b5382f',kit:'#8a221f',seat:'#2aa79f',led:'#14343a'},
   {id:6,n:'New York',p:'us',pays:'États-Unis',t:'New York Skyline Major',d:'Le soir, sous les projecteurs, au pied des tours.',lvl:0.45,out:'#2b3140',court:'#2f62b5',kit:'#1e3f7c',seat:'#3b6fd0',led:'#1c202a',night:1},
